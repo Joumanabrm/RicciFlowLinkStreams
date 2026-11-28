@@ -58,7 +58,7 @@ src/ricci_ls/
 experiences/
   mosaic_piste_a.py      protocole comparatif sur Mosaic (+ ablation)
   exemples_jouets.py     figures sur les petits exemples de donnees/
-tests/                   29 tests (pytest)
+tests/                   30 tests (pytest)
 docs/piste_a.md          note de formalisation (temps t / itération r, voisinage, distance, mesure)
 reproduire.py            script unique de reproduction
 ```
