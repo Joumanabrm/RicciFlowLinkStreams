@@ -3,7 +3,7 @@
 Pour chaque scenario et chaque graine :
   1. generation Mosaic (generateur de M. Waffo Kemgne, inchange) ;
   2. Piste A (graphe evenementiel + flot de Ricci + chirurgie) ;
-  3. baselines : graphe agrege, snapshots, Louvain sur le meme graphe evenementiel ;
+  3. baselines : graphe agrege, snapshots, Louvain sur le meme graphe evenementiel, LSFALO ;
   4. metriques de l'article : F~1_LS, NMI_LS, Q_LS^CM (+ F1 1-1, ARI / NMI si partition).
 
 Exemples :
@@ -29,6 +29,7 @@ from ricci_ls.courbure import calculer_courbures                                
 from ricci_ls.figures import (etiqueter_aretes, figure_chirurgie, figure_courbures,       # noqa: E402
                               figure_poids, figure_vxt)
 from ricci_ls.graphe_evenementiel import construire_graphe_evenementiel, resume          # noqa: E402
+from ricci_ls.lsfalo import lsfalo                                                        # noqa: E402
 from ricci_ls.metriques import evaluer                                                    # noqa: E402
 from ricci_ls.mosaic import generer_mosaic, proportion_liens_internes, verite_observable  # noqa: E402
 from ricci_ls.pipeline import piste_a                                                     # noqa: E402
@@ -46,6 +47,7 @@ SCENARIOS = {
 PISTE_A = dict(representation="cases", resolution=3.0, lam=1 / 3, alpha=0.5, p=2,
                iterations=15, pas=1.0, regle="modularite")
 DELTA_MODULARITE = 1.0      # Delta-transformation pour Q_LS^CM (liens instantanes -> [t, t + Delta])
+DELTA_LSFALO = 2.0          # Delta-transformation donnee a LSFALO (il travaille sur des liens intervalles)
 
 
 def arrondir(d):
@@ -84,6 +86,14 @@ def un_run(nom, params_mosaic, graine, dossier_fig, segments=False, figures=True
     noter("louvain_evenementiel",
           louvain_evenementiel(L, lam=PISTE_A["lam"], resolution=PISTE_A["resolution"], seed=graine),
           time.perf_counter() - t)
+    t = time.perf_counter()
+    rl = lsfalo(L.delta_transformation(DELTA_LSFALO), verite=V)
+    noter("lsfalo", rl["communautes"], time.perf_counter() - t,
+          {"lsfalo_couche": rl["couche"], "lsfalo_cliques": rl["nb_cliques"]})
+    if rl.get("F1_oracle_par_couche"):
+        # reference seulement : couche choisie avec la verite terrain, comme dans les scripts LSFALO
+        ro = lsfalo(L.delta_transformation(DELTA_LSFALO), verite=V, choix_couche="oracle_f1")
+        noter("lsfalo_oracle", ro["communautes"], 0.0, {"lsfalo_couche": ro["couche"]})
     t = time.perf_counter()
     noter("ricci_agrege", baseline_agrege(L, p=PISTE_A["p"]), time.perf_counter() - t)
     t = time.perf_counter()
@@ -202,7 +212,7 @@ def main():
     with open(os.path.join(args.sortie, "parametres.json"), "w", encoding="utf-8") as f:
         json.dump({"piste_a": PISTE_A, "scenarios": SCENARIOS, "graines": args.graines,
                    "noeuds": args.noeuds, "duree": args.duree,
-                   "delta_modularite": DELTA_MODULARITE}, f, indent=2)
+                   "delta_modularite": DELTA_MODULARITE, "delta_lsfalo": DELTA_LSFALO}, f, indent=2)
     if args.ablation and premiere is not None:
         print("\n== Ablation (premiere instance)")
         L, V, r = premiere

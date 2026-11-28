@@ -7,6 +7,8 @@ Ce dépôt repart de deux bases :
 
 * le **générateur Overlapping Mosaic** de Martin Waffo Kemgne, embarqué tel quel
   dans `external/OverlappingMosaicBenchmark/` (voir `external/LISEZMOI.md`) ;
+* son implémentation de **LSFALO**, embarquée telle quelle dans `external/lsfalo/`,
+  utilisée comme baseline propre aux link streams ;
 * le **prototype de la piste A** du dépôt
   [Link_Stream_Community](https://github.com/Joumanabrm/Link_Stream_Community) :
   graphe événementiel, courbure d'Ollivier-Ricci, flot, chirurgie, baselines et
@@ -43,6 +45,7 @@ print(evaluer(r["communautes"], verite, L.delta_transformation(1.0)))
 
 ```
 external/OverlappingMosaicBenchmark/   générateur de M. Waffo Kemgne (non modifié)
+external/lsfalo/                       LSFALO de M. Waffo Kemgne (non modifié)
 src/ricci_ls/
   linkstream.py          link stream instantané / intervalle, Δ-transformation
   communaute.py          communauté temporelle {(u, I_u)}
@@ -52,13 +55,14 @@ src/ricci_ls/
   chirurgie.py           3 règles de seuil, reconstruction en intervalles I_u
   pipeline.py            piste_a(L, ...) : méthode complète
   baselines.py           graphe agrégé, snapshots, Louvain sur graphe événementiel
+  lsfalo.py              adaptateur LSFALO (cliques temporelles maximales + appel de son code)
   metriques.py           F1 1-1, ARI/NMI (origine) + F̃1_LS, NMI_LS, Q_LS^CM (article)
   mosaic.py              adaptateur Mosaic -> LinkStream + vérité terrain
   figures.py             courbures, poids, chirurgie, communautés dans V x T
 experiences/
   mosaic_piste_a.py      protocole comparatif sur Mosaic (+ ablation)
   exemples_jouets.py     figures sur les petits exemples de donnees/
-tests/                   30 tests (pytest)
+tests/                   33 tests (pytest)
 docs/piste_a.md          note de formalisation (temps t / itération r, voisinage, distance, mesure)
 reproduire.py            script unique de reproduction
 ```
@@ -96,7 +100,8 @@ pistes dans `docs/resultats.md`.
 
 ## Reste à faire (hors piste A)
 
-* une baseline propre aux link streams : LSFALO (https://gitlab.univ-lr.fr/mwaffo01/lsfalo.git)
-  ou LSCPM, à brancher via `Communaute` ;
+* LSCPM (seconde méthode propre aux link streams citée par le sujet) ;
+* retrouver les paramètres Mosaic de l'article : avec les nôtres, LSFALO plafonne
+  à F̃1_LS ≈ 0,3, loin des scores publiés (voir `docs/resultats.md`) ;
 * les données SocioPatterns (lycée, entreprise) ;
 * la piste B (courbure d'Ollivier-Ricci temporelle sur les nœuds temporels).

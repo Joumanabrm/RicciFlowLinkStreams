@@ -81,6 +81,29 @@ lance la campagne complète.
    les deux variantes restent peu informatives. À discuter avec Martin
    (voir `docs/piste_a.md`, section 6).
 
+## LSFALO (ajouté après la campagne)
+
+LSFALO est branché comme baseline propre aux link streams (`src/ricci_ls/lsfalo.py`,
+code de Martin non modifié, Δ-transformation Δ = 2, couche choisie par la modularité).
+Sur le scénario partition, graine 0 :
+
+| méthode | F̃1_LS | NMI_LS | communautés |
+|---|---|---|---|
+| piste A | 0,60 | 0,44 | 13 |
+| LSFALO (couche par modularité) | 0,10 | 0,00 | 29 |
+| LSFALO (couche oracle, avec la vérité terrain) | 0,12 | 0,00 | 56 |
+
+Les autres valeurs de Δ testées (1, 3, 5) et un Mosaic plus dense (α = 0,8)
+laissent LSFALO sous F̃1_LS ≈ 0,3. L'intégration a été vérifiée : sur
+`exemple_groupes` il retrouve le changement de groupe de `c`, et nos métriques
+coïncident avec les siennes. L'explication la plus probable : avec nos paramètres
+Mosaic, les squelettes Erdős–Rényi sont creux (p_in = (|V_c| − 1)^(α−1) ≈ 0,27
+pour 15 nœuds), donc il y a peu de cliques temporelles (69 cliques d'au moins 3
+nœuds à Δ = 1), alors que LSFALO repose entièrement sur elles. Les scores publiés
+dans l'article supposent sans doute d'autres réglages (n = 100, grille Δ × ϕ).
+**Il faut demander à Martin les paramètres exacts** (α, β, λ_in, λ_ext, T, nombre
+de découpes, correspondance de ϕ) avant toute comparaison chiffrée avec l'article.
+
 ## Pistes pour la suite
 
 * ajouter des arêtes **temporelles croisées** (u, k)—(v, k+1) quand u et v

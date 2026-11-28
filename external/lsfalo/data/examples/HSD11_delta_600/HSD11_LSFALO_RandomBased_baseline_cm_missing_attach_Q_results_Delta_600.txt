@@ -1,0 +1,26 @@
+# Algorithm        : LSFALO
+# Variant          : RandomBased
+# Dataset          : HSD11
+# Delta            : 600
+# Linkstream       : /home/mwaffo01/lsfalo2/data/examples/HSD11_delta_600/HSD11_Delta_600_interval_increasing_without_loop_normalized.edges
+# GT file          : /home/mwaffo01/lsfalo2/data/examples/HSD11_delta_600/HSD11_Delta_600_GT_interval_communities.txt
+# Clique file      : /home/mwaffo01/lsfalo2/data/examples/HSD11_delta_600/HSD11_Delta_600_interval_increasing_without_loop_normalized.txt
+# Missing_mode     : attach_Q
+# Baseline_mode    : cm
+# Q definition     : random-degree (compute_modularity_random_degree)
+#
+# LSFALO results per layer
+# layer	Q_rand	F1_LS	NMI_max_LS
+0	0.006022	0.083296	0.000000
+1	0.023971	0.059021	0.000000
+2	0.033054	0.043112	0.000000
+
+# Best layers:
+# Q   : layer=2   value=0.033054
+# F1  : layer=0 value=0.083296
+# NMI : layer=0 value=0.000000
+
+# Timing (seconds):
+# time_lattice     = 15.249446
+# time_comm_eval   = 25.997285
+# time_total       = 41.251194
