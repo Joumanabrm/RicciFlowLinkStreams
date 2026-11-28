@@ -1,0 +1,8 @@
+numpy
+scipy
+networkx>=3.0
+matplotlib
+scikit-learn
+pytest
+# optionnel : transport optimal plus rapide
+# POT

@@ -1,0 +1,94 @@
+# Flot de Ricci sur link streams — Piste A sur l'Overlapping Mosaic Benchmark
+
+Projet de recherche M1/M2 2026-2027, L3i (référent : Martin Waffo Kemgne) :
+*Détection de communautés dans les réseaux dynamiques*.
+
+Ce dépôt repart de deux bases :
+
+* le **générateur Overlapping Mosaic** de Martin Waffo Kemgne, embarqué tel quel
+  dans `external/OverlappingMosaicBenchmark/` (voir `external/LISEZMOI.md`) ;
+* le **prototype de la piste A** du dépôt
+  [Link_Stream_Community](https://github.com/Joumanabrm/Link_Stream_Community) :
+  graphe événementiel, courbure d'Ollivier-Ricci, flot, chirurgie, baselines et
+  métriques. Le code a été repris, adapté au passage à l'échelle et complété.
+
+Il les relie pour **terminer la piste A** : appliquer la méthode aux link streams
+Mosaic, avec vérité terrain chevauchante, et l'évaluer avec les métriques de
+l'article (F̃1_LS, NMI_LS, Q_LS^CM).
+
+## Installation et reproduction
+
+```bash
+pip install -r requirements.txt
+python reproduire.py --rapide   # tests + exemples jouets + 1 instance Mosaic (~3 min)
+python reproduire.py            # campagne complète : 3 scénarios x 5 graines + ablation
+```
+
+Sorties : `resultats/` (CSV par exécution, tableau `mosaic_resume.md`,
+`ablation.csv`, `parametres.json`) et `figures/` (PNG).
+
+Utilisation directe :
+
+```python
+from ricci_ls.mosaic import generer_mosaic
+from ricci_ls.pipeline import piste_a
+from ricci_ls.metriques import evaluer
+
+L, verite, M, infos = generer_mosaic(seed=0, ot_frac=0.2, on_frac=0.2)
+r = piste_a(L, representation="cases", resolution=3.0, lam=1/3, p=2, iterations=15)
+print(evaluer(r["communautes"], verite, L.delta_transformation(1.0)))
+```
+
+## Organisation
+
+```
+external/OverlappingMosaicBenchmark/   générateur de M. Waffo Kemgne (non modifié)
+src/ricci_ls/
+  linkstream.py          link stream instantané / intervalle, Δ-transformation
+  communaute.py          communauté temporelle {(u, I_u)}
+  graphe_evenementiel.py Piste A : états (u,t), interaction + persistance ; 3 représentations
+  courbure.py            Ollivier-Ricci (Dijkstra local exact + transport optimal)
+  flot.py                flot de Ricci, normalisation, historique par itération r
+  chirurgie.py           3 règles de seuil, reconstruction en intervalles I_u
+  pipeline.py            piste_a(L, ...) : méthode complète
+  baselines.py           graphe agrégé, snapshots, Louvain sur graphe événementiel
+  metriques.py           F1 1-1, ARI/NMI (origine) + F̃1_LS, NMI_LS, Q_LS^CM (article)
+  mosaic.py              adaptateur Mosaic -> LinkStream + vérité terrain
+  figures.py             courbures, poids, chirurgie, communautés dans V x T
+experiences/
+  mosaic_piste_a.py      protocole comparatif sur Mosaic (+ ablation)
+  exemples_jouets.py     figures sur les petits exemples de donnees/
+tests/                   29 tests (pytest)
+docs/piste_a.md          note de formalisation (temps t / itération r, voisinage, distance, mesure)
+reproduire.py            script unique de reproduction
+```
+
+## Ce qui a changé par rapport à Link_Stream_Community
+
+| point | avant | maintenant | pourquoi |
+|---|---|---|---|
+| distances pour la courbure | toutes les paires (`all_pairs_dijkstra`) | Dijkstra local borné, résultat identique (testé) | mémoire et temps en O(n²) impossibles sur Mosaic |
+| états du nœud | `degre(u, t)` testé pour chaque instant | recherche dichotomique sur les liens de u | construction quadratique en |E| |
+| représentation | instants uniquement | `instants`, `segments` (changements de voisinage), `cases` (résolution δ) | à temps continus, chaque interaction Mosaic donnait deux états isolés, sans triangle |
+| mesure locale | p = 0 | p réglable (p = 2 par défaut sur Mosaic) | gain net mesuré, choix de GraphRicciCurvature |
+| règle de seuil | 3σ ; modularité sur tous les poids (quadratique) | modularité sur 60 quantiles (défaut), 3σ, quantile | la règle 3σ ne coupe presque rien sur Mosaic |
+| communautés trop petites | ≥ 2 états | ≥ 2 nœuds distincts | un « groupe » d'une seule personne n'est pas une communauté |
+| métriques | F1 1-1, ARI/NMI (partition) | + F̃1_LS, NMI_LS, Q_LS^CM de l'article | vérité terrain chevauchante, comparaison avec LSFALO/LSCPM |
+| baselines | agrégé, snapshots | + Louvain sur le même graphe événementiel | contrôle direct : le flot de Ricci apporte-t-il quelque chose ? |
+| transport optimal | `linprog` dense | `linprog` creux, POT si installé, reprise si HiGHS échoue | rapidité et robustesse |
+
+Les 28 tests d'origine ont été repris avec les mêmes exemples et les mêmes
+attentes, et ils passent. S'y ajoutent des tests d'équivalence de la courbure, de
+réduction au cas statique, de l'adaptateur Mosaic et des métriques de l'article.
+
+## Résultats
+
+Voir `resultats/mosaic_resume.md` (régénéré par `reproduire.py`) et
+`docs/resultats.md` pour l'analyse.
+
+## Reste à faire (hors piste A)
+
+* une baseline propre aux link streams : LSFALO (https://gitlab.univ-lr.fr/mwaffo01/lsfalo.git)
+  ou LSCPM, à brancher via `Communaute` ;
+* les données SocioPatterns (lycée, entreprise) ;
+* la piste B (courbure d'Ollivier-Ricci temporelle sur les nœuds temporels).

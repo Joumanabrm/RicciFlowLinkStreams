@@ -1,0 +1,18 @@
+# Exemple plus realiste : arrivees et departs a des moments differents
+# --- Groupe 1 : a, b, c (le matin) ---
+0 8 a b
+1 6 b c
+2 7 a c
+# --- Groupe 2 : d, e puis f arrive ---
+3 12 d e
+5 11 e f
+6 12 d f
+# --- c quitte le groupe 1 et rejoint le groupe 2 ---
+9 12 c e
+10 12 c d
+# --- un contact isole entre les deux groupes (b croise d a t=5) ---
+5 b d
+# --- l'apres-midi : a et b se retrouvent avec g ---
+13 16 a g
+14 16 b g
+13 16 a b

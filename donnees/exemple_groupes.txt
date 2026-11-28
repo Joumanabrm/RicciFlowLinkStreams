@@ -1,0 +1,14 @@
+# Exemple temporel : c change de groupe
+# a et b discutent pendant toute la periode
+0 10 a b
+# de t=0 a t=4 : c est avec a et b
+0 4 a c
+0 4 b c
+# d, e, f discutent pendant toute la periode
+0 10 d e
+0 10 e f
+0 10 d f
+# de t=6 a t=10 : c a rejoint d, e, f
+6 10 c d
+6 10 c e
+6 10 c f
