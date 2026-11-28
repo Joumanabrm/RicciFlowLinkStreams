@@ -81,10 +81,18 @@ Les 28 tests d'origine ont été repris avec les mêmes exemples et les mêmes
 attentes, et ils passent. S'y ajoutent des tests d'équivalence de la courbure, de
 réduction au cas statique, de l'adaptateur Mosaic et des métriques de l'article.
 
-## Résultats
+## Résultats (résumé ; détail et analyse dans `docs/resultats.md`)
 
-Voir `resultats/mosaic_resume.md` (régénéré par `reproduire.py`) et
-`docs/resultats.md` pour l'analyse.
+| scénario Mosaic | piste A (F̃1_LS / NMI_LS) | meilleure baseline | plafond observable |
+|---|---|---|---|
+| partition (3 graines) | 0,52 / **0,36** | Louvain événementiel 0,56 / 0,27 | 0,88 / 0,79 |
+| chevauchement (3 graines) | 0,24 / 0,08 | Louvain 0,40 / 0,09 ; snapshots 0,29 / 0,13 | 0,97 / 0,91 |
+
+Sans chevauchement, la piste A est nettement meilleure que le flot de Ricci sur
+graphe agrégé ou par snapshots. Elle fait jeu égal avec Louvain sur le même graphe
+événementiel. Avec chevauchement, elle fragmente les communautés dans le temps :
+les arêtes de persistance ont une courbure structurellement faible. Diagnostic et
+pistes dans `docs/resultats.md`.
 
 ## Reste à faire (hors piste A)
 

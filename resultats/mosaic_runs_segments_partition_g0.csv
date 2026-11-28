@@ -1,0 +1,7 @@
+nb_detectees,nb_reference,f1_ls,nmi_ls,f1_1a1,ari,nmi_partition,q_cm,q_cm_locale,scenario,graine,nb_liens,communautes_verite,phi_mesure,methode,duree_s,iterations_faites,seuil,graphe_etats,graphe_aretes,graphe_interaction,graphe_persistance,graphe_composantes
+9,9,0.8706,0.7269,0.9123,0.7402,0.7656,0.0801,0.5582,partition,0,809,9,0.0766,plafond_observable,0.0,,,,,,,
+13,9,0.6022,0.4359,0.6359,0.6899,0.7609,0.0779,0.6307,partition,0,809,9,0.0766,piste_A,42.03,15,2.0439,335,805,500,305,1
+64,9,0.2905,0.0968,0.3435,0.3305,0.4457,0.0078,0.7455,partition,0,809,9,0.0766,piste_A_segments,265.52,,,1951,5276,3355,1921,1
+9,9,0.6069,0.3665,0.5502,0.6906,0.7546,0.039,0.5881,partition,0,809,9,0.0766,louvain_evenementiel,0.02,,,,,,,
+2,9,0.374,0.1221,0.3653,0.7016,0.7128,0.5271,0.5271,partition,0,809,9,0.0766,ricci_agrege,7.66,,,,,,,
+23,9,0.4755,0.1867,0.4294,0.5016,0.6058,0.0333,0.5599,partition,0,809,9,0.0766,ricci_snapshots_10,12.77,,,,,,,
