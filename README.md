@@ -87,14 +87,15 @@ réduction au cas statique, de l'adaptateur Mosaic et des métriques de l'articl
 
 ## Résultats (résumé ; détail et analyse dans `docs/resultats.md`)
 
-| scénario Mosaic | piste A (F̃1_LS / NMI_LS) | meilleure baseline | plafond observable |
+| scénario Mosaic (5 graines) | piste A (F̃1_LS / NMI_LS) | meilleure baseline | plafond observable |
 |---|---|---|---|
-| partition (3 graines) | 0,52 / **0,36** | Louvain événementiel 0,56 / 0,27 | 0,88 / 0,79 |
-| chevauchement (3 graines) | 0,24 / 0,08 | Louvain 0,40 / 0,09 ; snapshots 0,29 / 0,13 | 0,97 / 0,91 |
+| partition | **0,52 / 0,38** | Louvain événementiel 0,51 / 0,23 | 0,87 / 0,78 |
+| chevauchement | 0,23 / 0,06 | Louvain 0,38 / 0,07 ; snapshots 0,29 / 0,12 | 0,98 / 0,92 |
+| jitter | 0,18 / 0,04 | Louvain 0,36 / 0,07 ; snapshots 0,28 / 0,11 | 0,98 / 0,94 |
 
-Sans chevauchement, la piste A est nettement meilleure que le flot de Ricci sur
-graphe agrégé ou par snapshots. Elle fait jeu égal avec Louvain sur le même graphe
-événementiel. Avec chevauchement, elle fragmente les communautés dans le temps :
+Sans chevauchement, la piste A a la meilleure NMI_LS de toutes les méthodes testées,
+nettement au-dessus du flot de Ricci sur graphe agrégé ou par snapshots, et au même
+niveau que Louvain en F̃1_LS. Avec chevauchement, elle fragmente les communautés dans le temps :
 les arêtes de persistance ont une courbure structurellement faible. Diagnostic et
 pistes dans `docs/resultats.md`.
 

@@ -1,46 +1,48 @@
 # Résultats de la piste A sur l'Overlapping Mosaic Benchmark
 
-Campagne du 28/11/2026 : 60 nœuds, T = [0, 60], 6 découpes, γ = 0,3, α = β = 0,5,
+Campagne sur 5 graines (0 à 4) par scénario, lancée le 28-29/11/2026 sur la
+machine de Joumana : 60 nœuds, T = [0, 60], 6 découpes, γ = 0,3, α = β = 0,5,
 λ_in = 0,4, λ_ext = 0,1. Réglages de la piste A : `cases`, δ = 3, λ = 1/3, p = 2,
-η = 1, 15 itérations, règle `modularite`. Les tableaux complets sont dans
-`resultats/` et les figures dans `figures/`.
+η = 1, 15 itérations, règle `modularite`. Résumés bruts :
+`resultats/campagne5/mosaic_resume.md` et `resultats/campagne5_jitter/mosaic_resume.md`.
+Cette campagne a été lancée avant l'ajout de LSFALO, qui est traité à part plus bas.
 
-Couverture : 3 graines pour `partition` et `chevauchement`, 1 seule pour
-`jitter`. La campagne prévue (5 graines par scénario) a été écourtée : une
-instance « jitter » demande environ 11 minutes de piste A. `python reproduire.py`
-lance la campagne complète.
+## Tableau principal (moyenne ± écart-type sur 5 graines)
 
-## Tableau principal (moyenne ± écart-type sur les graines)
-
-| scénario | méthode | F̃1_LS | NMI_LS | Q_CM (article) | Q_CM locale | ARI | nb comm. |
-|---|---|---|---|---|---|---|---|
-| partition | *plafond observable* | 0,88 ± 0,03 | 0,79 ± 0,05 | 0,19 | 0,58 | 0,85 | 8 |
-| partition | **piste A** | 0,52 ± 0,06 | **0,36 ± 0,08** | 0,06 | **0,57** | **0,66** | 22 |
-| partition | Louvain événementiel | **0,56 ± 0,09** | 0,27 ± 0,10 | 0,03 | 0,52 | 0,65 | 8 |
-| partition | Ricci agrégé | 0,31 ± 0,04 | 0,11 ± 0,06 | 0,40 | 0,40 | 0,50 | 5 |
-| partition | Ricci snapshots (10) | 0,41 ± 0,07 | 0,16 ± 0,03 | 0,03 | 0,50 | 0,52 | 31 |
-| chevauchement | *plafond observable* | 0,97 | 0,91 | 0,04 | 0,07 | – | 9 |
-| chevauchement | piste A | 0,24 ± 0,04 | 0,08 ± 0,01 | 0,00 | 0,32 | – | 56 |
-| chevauchement | Louvain événementiel | **0,40 ± 0,05** | 0,09 ± 0,01 | 0,00 | 0,16 | – | 9 |
-| chevauchement | Ricci agrégé | 0,31 ± 0,02 | 0,05 ± 0,03 | 0,12 | 0,12 | – | 3 |
-| chevauchement | Ricci snapshots (10) | 0,29 ± 0,04 | **0,13 ± 0,02** | 0,01 | 0,24 | – | 28 |
-| jitter (1 graine) | piste A | 0,18 | 0,02 | 0,00 | 0,15 | – | 67 |
-| jitter (1 graine) | Louvain événementiel | 0,37 | 0,05 | 0,00 | 0,07 | – | 11 |
+| scénario | méthode | F̃1_LS | NMI_LS | Q_CM (article) | Q_CM locale | ARI | nb comm. | durée (s) |
+|---|---|---|---|---|---|---|---|---|
+| partition | *plafond observable* | 0,87 ± 0,03 | 0,78 ± 0,04 | 0,15 | 0,52 | 0,85 | 10 | – |
+| partition | **piste A** | **0,52 ± 0,05** | **0,38 ± 0,07** | 0,06 | **0,53** | **0,68** | 24 | 188 |
+| partition | Louvain événementiel | 0,51 ± 0,09 | 0,23 ± 0,09 | 0,04 | 0,46 | 0,63 | 8 | 0,2 |
+| partition | Ricci agrégé | 0,33 ± 0,04 | 0,10 ± 0,05 | 0,35 | 0,35 | 0,56 | 5 | 43 |
+| partition | Ricci snapshots (10) | 0,42 ± 0,05 | 0,17 ± 0,03 | 0,03 | 0,49 | 0,58 | 31 | 66 |
+| chevauchement | *plafond observable* | 0,98 ± 0,01 | 0,92 ± 0,02 | 0,04 | 0,07 | – | 10 | – |
+| chevauchement | piste A | 0,23 ± 0,04 | 0,06 ± 0,02 | 0,00 | 0,28 | – | 59 | 682 |
+| chevauchement | Louvain événementiel | **0,38 ± 0,04** | 0,07 ± 0,03 | 0,00 | 0,14 | – | 10 | 0,3 |
+| chevauchement | Ricci agrégé | 0,30 ± 0,03 | 0,04 ± 0,02 | 0,11 | 0,11 | – | 4 | 185 |
+| chevauchement | Ricci snapshots (10) | 0,29 ± 0,03 | **0,12 ± 0,03** | 0,01 | 0,21 | – | 28 | 322 |
+| jitter | *plafond observable* | 0,98 ± 0,01 | 0,94 ± 0,01 | 0,04 | 0,05 | – | 13 | – |
+| jitter | piste A | 0,18 ± 0,03 | 0,04 ± 0,03 | 0,00 | 0,25 | – | 76 | 1 125 |
+| jitter | Louvain événementiel | **0,36 ± 0,02** | 0,07 ± 0,03 | 0,00 | 0,10 | – | 10 | 0,3 |
+| jitter | Ricci agrégé | 0,28 ± 0,01 | 0,03 ± 0,02 | 0,09 | 0,09 | – | 3 | 323 |
+| jitter | Ricci snapshots (10) | 0,28 ± 0,02 | **0,11 ± 0,01** | 0,01 | 0,18 | – | 27 | 556 |
 
 ## Ce qu'on peut en dire
 
-1. **Sans chevauchement, la piste A est la meilleure méthode fondée sur Ricci.**
-   Elle double environ la NMI_LS des deux baselines Ricci « classiques » (graphe
-   agrégé : 0,11 ; snapshots : 0,16 ; piste A : 0,36). Elle fait jeu égal avec
-   Louvain sur le même graphe événementiel (F̃1_LS légèrement inférieur, NMI_LS
-   et ARI légèrement supérieurs). L'écart avec le plafond observable reste grand
-   (0,36 contre 0,79).
+1. **Sans chevauchement, la piste A est la meilleure des méthodes testées.**
+   Sur 5 graines, elle a la meilleure NMI_LS (0,38 ± 0,07), soit 1,6 fois celle de
+   Louvain sur le même graphe (0,23) et plus du double des deux baselines Ricci
+   classiques (agrégé 0,10 ; snapshots 0,17). Elle bat Louvain en NMI_LS sur 4
+   graines sur 5 et en F̃1_LS sur 3 sur 5 (moyennes 0,52 contre 0,51 : égalité).
+   L'écart avec le plafond observable reste grand (0,38 contre 0,78). Avec 3
+   graines, Louvain semblait meilleur en F̃1_LS (0,56) : les graines 2 à 4 lui sont
+   moins favorables, d'où l'intérêt de la campagne complète.
 2. **Le flot fait ce qu'on attend de lui** (`figures/partition_poids.png`). Les
    arêtes d'interaction « pont » et les arêtes de persistance à une frontière de
    communauté s'allongent (×3 environ), alors que les arêtes internes raccourcissent
    (÷4 environ). C'est la séparation géométrique recherchée par le sujet.
-3. **Avec chevauchement, la piste A fragmente dans le temps.** Elle produit 56
-   communautés pour 9 dans la vérité terrain, sous forme de bandes verticales dans
+3. **Avec chevauchement, la piste A fragmente dans le temps.** Elle produit en moyenne 59
+   communautés pour 10 dans la vérité terrain (76 pour 13 avec jitter), sous forme de bandes verticales dans
    `figures/chevauchement_communautes_vxt.png`. La figure des poids
    (`figures/chevauchement_poids.png`) montre pourquoi : les ponts structurels ne
    s'allongent plus (ils sont noyés dans les zones de recouvrement), et ce sont les
@@ -67,13 +69,17 @@ lance la campagne complète.
    **renforcent le lien temporel**, ce qui confirme le diagnostic du point 3.
    Les réglages par défaut n'ont pas été modifiés après coup, pour ne pas les
    régler sur l'instance d'évaluation. À valider sur d'autres graines.
-5. **La représentation `segments`** (Mosaic Δ-transformé, Δ = 1 ; voir
+5. **Coût.** Sur la machine de Joumana, la piste A prend 3 min par instance sans
+   chevauchement, 11 min avec, 19 min avec jitter (contre moins d'une seconde
+   pour Louvain). Le transport optimal en est l'essentiel : c'est le premier
+   point à accélérer avant les données réelles (SocioPatterns).
+6. **La représentation `segments`** (Mosaic Δ-transformé, Δ = 1 ; voir
    `resultats/mosaic_runs_segments_partition_g0.csv`) fragmente fortement : 64
    communautés, F̃1_LS = 0,29, NMI_LS = 0,10, en 266 s. Le poids de persistance
    λ (t_{i+1} − t_i), calculé à partir du *début* des segments, pénalise les
    segments longs. Choisir un meilleur instant représentatif est une piste à
    étudier.
-6. **Q_LS^CM telle que définie dans l'article** classe le graphe agrégé (0,40)
+7. **Q_LS^CM telle que définie dans l'article** classe le graphe agrégé (0,40)
    très au-dessus de la vérité terrain (0,19). En effet, O_u compte toutes les
    communautés traversées par u, à n'importe quel moment : un nœud qui change de
    communauté est pénalisé comme un nœud qui chevauche. La variante « locale »

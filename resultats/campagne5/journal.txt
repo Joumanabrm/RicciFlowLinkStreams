@@ -1,0 +1,75 @@
+== scenario partition, graine 0
+    plafond_observable     F1_LS=0.871  NMI_LS=0.727  Q_CM=0.080  Q_CM_loc=0.558  (9 communautes, 0 s)
+    piste_A                F1_LS=0.602  NMI_LS=0.436  Q_CM=0.078  Q_CM_loc=0.631  (13 communautes, 55 s)
+    louvain_evenementiel   F1_LS=0.607  NMI_LS=0.367  Q_CM=0.039  Q_CM_loc=0.588  (9 communautes, 0 s)
+    ricci_agrege           F1_LS=0.374  NMI_LS=0.122  Q_CM=0.527  Q_CM_loc=0.527  (2 communautes, 13 s)
+    ricci_snapshots_10     F1_LS=0.476  NMI_LS=0.187  Q_CM=0.033  Q_CM_loc=0.560  (23 communautes, 21 s)
+== scenario partition, graine 1
+    plafond_observable     F1_LS=0.920  NMI_LS=0.855  Q_CM=0.417  Q_CM_loc=0.652  (5 communautes, 0 s)
+    piste_A                F1_LS=0.478  NMI_LS=0.256  Q_CM=0.067  Q_CM_loc=0.570  (26 communautes, 166 s)
+    louvain_evenementiel   F1_LS=0.639  NMI_LS=0.312  Q_CM=0.046  Q_CM_loc=0.637  (9 communautes, 0 s)
+    ricci_agrege           F1_LS=0.292  NMI_LS=0.179  Q_CM=0.479  Q_CM_loc=0.479  (10 communautes, 27 s)
+    ricci_snapshots_10     F1_LS=0.321  NMI_LS=0.123  Q_CM=0.037  Q_CM_loc=0.469  (43 communautes, 52 s)
+== scenario partition, graine 2
+    plafond_observable     F1_LS=0.855  NMI_LS=0.798  Q_CM=0.086  Q_CM_loc=0.517  (10 communautes, 0 s)
+    piste_A                F1_LS=0.478  NMI_LS=0.381  Q_CM=0.034  Q_CM_loc=0.510  (26 communautes, 268 s)
+    louvain_evenementiel   F1_LS=0.427  NMI_LS=0.125  Q_CM=0.014  Q_CM_loc=0.343  (7 communautes, 0 s)
+    ricci_agrege           F1_LS=0.274  NMI_LS=0.034  Q_CM=0.205  Q_CM_loc=0.205  (3 communautes, 58 s)
+    ricci_snapshots_10     F1_LS=0.435  NMI_LS=0.171  Q_CM=0.016  Q_CM_loc=0.480  (28 communautes, 103 s)
+== scenario partition, graine 3
+    plafond_observable     F1_LS=0.859  NMI_LS=0.784  Q_CM=0.069  Q_CM_loc=0.486  (14 communautes, 0 s)
+    piste_A                F1_LS=0.522  NMI_LS=0.449  Q_CM=0.048  Q_CM_loc=0.501  (25 communautes, 243 s)
+    louvain_evenementiel   F1_LS=0.438  NMI_LS=0.176  Q_CM=0.021  Q_CM_loc=0.378  (8 communautes, 0 s)
+    ricci_agrege           F1_LS=0.361  NMI_LS=0.055  Q_CM=0.282  Q_CM_loc=0.282  (2 communautes, 59 s)
+    ricci_snapshots_10     F1_LS=0.408  NMI_LS=0.174  Q_CM=0.031  Q_CM_loc=0.491  (34 communautes, 81 s)
+== scenario partition, graine 4
+    plafond_observable     F1_LS=0.849  NMI_LS=0.752  Q_CM=0.095  Q_CM_loc=0.400  (13 communautes, 0 s)
+    piste_A                F1_LS=0.528  NMI_LS=0.383  Q_CM=0.067  Q_CM_loc=0.442  (32 communautes, 207 s)
+    louvain_evenementiel   F1_LS=0.456  NMI_LS=0.185  Q_CM=0.061  Q_CM_loc=0.343  (9 communautes, 0 s)
+    ricci_agrege           F1_LS=0.342  NMI_LS=0.119  Q_CM=0.246  Q_CM_loc=0.246  (7 communautes, 56 s)
+    ricci_snapshots_10     F1_LS=0.433  NMI_LS=0.211  Q_CM=0.031  Q_CM_loc=0.426  (29 communautes, 72 s)
+== scenario chevauchement, graine 0
+    plafond_observable     F1_LS=0.981  NMI_LS=0.919  Q_CM=0.034  Q_CM_loc=0.093  (9 communautes, 0 s)
+    piste_A                F1_LS=0.271  NMI_LS=0.078  Q_CM=0.003  Q_CM_loc=0.383  (52 communautes, 366 s)
+    louvain_evenementiel   F1_LS=0.463  NMI_LS=0.072  Q_CM=0.005  Q_CM_loc=0.275  (8 communautes, 0 s)
+    ricci_agrege           F1_LS=0.340  NMI_LS=0.069  Q_CM=0.228  Q_CM_loc=0.228  (3 communautes, 117 s)
+    ricci_snapshots_10     F1_LS=0.346  NMI_LS=0.152  Q_CM=0.012  Q_CM_loc=0.273  (25 communautes, 184 s)
+== scenario chevauchement, graine 1
+    plafond_observable     F1_LS=0.964  NMI_LS=0.889  Q_CM=0.018  Q_CM_loc=0.060  (7 communautes, 0 s)
+    piste_A                F1_LS=0.271  NMI_LS=0.091  Q_CM=0.002  Q_CM_loc=0.258  (40 communautes, 381 s)
+    louvain_evenementiel   F1_LS=0.381  NMI_LS=0.103  Q_CM=0.001  Q_CM_loc=0.059  (10 communautes, 0 s)
+    ricci_agrege           F1_LS=0.299  NMI_LS=0.015  Q_CM=0.048  Q_CM_loc=0.048  (3 communautes, 73 s)
+    ricci_snapshots_10     F1_LS=0.286  NMI_LS=0.105  Q_CM=0.007  Q_CM_loc=0.234  (25 communautes, 124 s)
+== scenario chevauchement, graine 2
+    plafond_observable     F1_LS=0.978  NMI_LS=0.929  Q_CM=0.064  Q_CM_loc=0.061  (10 communautes, 0 s)
+    piste_A                F1_LS=0.187  NMI_LS=0.060  Q_CM=0.003  Q_CM_loc=0.305  (76 communautes, 584 s)
+    louvain_evenementiel   F1_LS=0.348  NMI_LS=0.098  Q_CM=0.004  Q_CM_loc=0.149  (9 communautes, 0 s)
+    ricci_agrege           F1_LS=0.297  NMI_LS=0.070  Q_CM=0.088  Q_CM_loc=0.088  (4 communautes, 173 s)
+    ricci_snapshots_10     F1_LS=0.250  NMI_LS=0.141  Q_CM=0.010  Q_CM_loc=0.225  (34 communautes, 313 s)
+== scenario chevauchement, graine 3
+    plafond_observable     F1_LS=0.975  NMI_LS=0.923  Q_CM=0.039  Q_CM_loc=0.080  (11 communautes, 0 s)
+    piste_A                F1_LS=0.215  NMI_LS=0.039  Q_CM=0.002  Q_CM_loc=0.301  (67 communautes, 777 s)
+    louvain_evenementiel   F1_LS=0.379  NMI_LS=0.056  Q_CM=0.002  Q_CM_loc=0.155  (10 communautes, 0 s)
+    ricci_agrege           F1_LS=0.251  NMI_LS=0.020  Q_CM=0.104  Q_CM_loc=0.104  (5 communautes, 193 s)
+    ricci_snapshots_10     F1_LS=0.275  NMI_LS=0.078  Q_CM=0.010  Q_CM_loc=0.231  (29 communautes, 376 s)
+== scenario chevauchement, graine 4
+    plafond_observable     F1_LS=0.985  NMI_LS=0.947  Q_CM=0.020  Q_CM_loc=0.040  (11 communautes, 0 s)
+    piste_A                F1_LS=0.204  NMI_LS=0.027  Q_CM=0.001  Q_CM_loc=0.130  (60 communautes, 1302 s)
+    louvain_evenementiel   F1_LS=0.345  NMI_LS=0.028  Q_CM=0.000  Q_CM_loc=0.047  (11 communautes, 0 s)
+    ricci_agrege           F1_LS=0.325  NMI_LS=0.029  Q_CM=0.062  Q_CM_loc=0.062  (3 communautes, 369 s)
+    ricci_snapshots_10     F1_LS=0.304  NMI_LS=0.108  Q_CM=0.003  Q_CM_loc=0.094  (27 communautes, 612 s)
+
+== Resume (moyenne ± ecart-type sur les graines)
+| scenario | methode | n | f1_ls | nmi_ls | q_cm | q_cm_locale | f1_1a1 | ari | nb_detectees | duree_s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| partition | plafond_observable | 5 | 0.871 ± 0.026 | 0.783 ± 0.043 | 0.149 ± 0.134 | 0.523 ± 0.083 | 0.939 ± 0.020 | 0.846 ± 0.063 | 10.200 ± 3.187 | 0.000 ± 0.000 |
+| partition | piste_A | 5 | 0.522 ± 0.045 | 0.381 ± 0.068 | 0.059 ± 0.016 | 0.531 ± 0.064 | 0.585 ± 0.080 | 0.678 ± 0.029 | 24.400 ± 6.216 | 187.914 ± 74.647 |
+| partition | louvain_evenementiel | 5 | 0.513 ± 0.091 | 0.233 ± 0.091 | 0.036 ± 0.017 | 0.458 ± 0.128 | 0.451 ± 0.057 | 0.634 ± 0.165 | 8.400 ± 0.800 | 0.154 ± 0.059 |
+| partition | ricci_agrege | 5 | 0.329 ± 0.039 | 0.102 ± 0.052 | 0.348 ± 0.130 | 0.348 ± 0.130 | 0.404 ± 0.046 | 0.560 ± 0.193 | 4.800 ± 3.187 | 42.550 ± 19.037 |
+| partition | ricci_snapshots_10 | 5 | 0.415 ± 0.051 | 0.173 ± 0.029 | 0.030 ± 0.007 | 0.485 ± 0.043 | 0.351 ± 0.077 | 0.579 ± 0.085 | 31.400 ± 6.771 | 65.996 ± 28.003 |
+| chevauchement | plafond_observable | 5 | 0.977 ± 0.007 | 0.922 ± 0.019 | 0.035 ± 0.017 | 0.067 ± 0.018 | 0.985 ± 0.004 | - | 9.600 ± 1.497 | 0.000 ± 0.000 |
+| chevauchement | piste_A | 5 | 0.230 ± 0.035 | 0.059 ± 0.024 | 0.002 ± 0.001 | 0.276 ± 0.083 | 0.237 ± 0.032 | - | 59.000 ± 12.361 | 681.992 ± 344.460 |
+| chevauchement | louvain_evenementiel | 5 | 0.383 ± 0.043 | 0.072 ± 0.028 | 0.002 ± 0.002 | 0.137 ± 0.082 | 0.348 ± 0.037 | - | 9.600 ± 1.020 | 0.268 ± 0.087 |
+| chevauchement | ricci_agrege | 5 | 0.302 ± 0.030 | 0.040 ± 0.024 | 0.106 ± 0.064 | 0.106 ± 0.064 | 0.369 ± 0.075 | - | 3.600 ± 0.800 | 185.200 ± 101.379 |
+| chevauchement | ricci_snapshots_10 | 5 | 0.292 ± 0.032 | 0.117 ± 0.027 | 0.008 ± 0.003 | 0.211 ± 0.061 | 0.335 ± 0.036 | - | 28.000 ± 3.347 | 321.836 ± 170.793 |
+== scenario jitter, graine 0

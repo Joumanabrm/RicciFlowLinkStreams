@@ -1,0 +1,31 @@
+== scenario jitter, graine 0
+    plafond_observable     F1_LS=0.988  NMI_LS=0.950  Q_CM=0.020  Q_CM_loc=0.027  (17 communautes, 0 s)
+    piste_A                F1_LS=0.179  NMI_LS=0.019  Q_CM=0.000  Q_CM_loc=0.154  (67 communautes, 1605 s)
+    louvain_evenementiel   F1_LS=0.371  NMI_LS=0.048  Q_CM=0.001  Q_CM_loc=0.068  (11 communautes, 0 s)
+    ricci_agrege           F1_LS=0.291  NMI_LS=0.006  Q_CM=0.085  Q_CM_loc=0.085  (2 communautes, 493 s)
+    ricci_snapshots_10     F1_LS=0.311  NMI_LS=0.105  Q_CM=0.004  Q_CM_loc=0.118  (29 communautes, 816 s)
+== scenario jitter, graine 1
+    plafond_observable     F1_LS=0.987  NMI_LS=0.946  Q_CM=0.056  Q_CM_loc=0.062  (11 communautes, 0 s)
+    piste_A                F1_LS=0.147  NMI_LS=0.035  Q_CM=0.001  Q_CM_loc=0.321  (91 communautes, 994 s)
+    louvain_evenementiel   F1_LS=0.338  NMI_LS=0.068  Q_CM=0.001  Q_CM_loc=0.119  (10 communautes, 0 s)
+    ricci_agrege           F1_LS=0.300  NMI_LS=0.043  Q_CM=0.089  Q_CM_loc=0.089  (3 communautes, 261 s)
+    ricci_snapshots_10     F1_LS=0.265  NMI_LS=0.108  Q_CM=0.007  Q_CM_loc=0.215  (31 communautes, 475 s)
+== scenario jitter, graine 2
+    plafond_observable     F1_LS=0.974  NMI_LS=0.927  Q_CM=0.057  Q_CM_loc=0.090  (12 communautes, 0 s)
+    piste_A                F1_LS=0.226  NMI_LS=0.106  Q_CM=0.001  Q_CM_loc=0.216  (55 communautes, 825 s)
+    louvain_evenementiel   F1_LS=0.380  NMI_LS=0.081  Q_CM=0.003  Q_CM_loc=0.139  (9 communautes, 0 s)
+    ricci_agrege           F1_LS=0.266  NMI_LS=0.052  Q_CM=0.085  Q_CM_loc=0.085  (3 communautes, 183 s)
+    ricci_snapshots_10     F1_LS=0.279  NMI_LS=0.132  Q_CM=0.007  Q_CM_loc=0.178  (27 communautes, 367 s)
+== scenario jitter, graine 3
+    plafond_observable     F1_LS=0.984  NMI_LS=0.934  Q_CM=0.026  Q_CM_loc=0.033  (11 communautes, 0 s)
+    piste_A                F1_LS=0.167  NMI_LS=0.041  Q_CM=0.002  Q_CM_loc=0.397  (87 communautes, 623 s)
+    louvain_evenementiel   F1_LS=0.370  NMI_LS=0.111  Q_CM=0.002  Q_CM_loc=0.157  (10 communautes, 0 s)
+    ricci_agrege           F1_LS=0.278  NMI_LS=0.015  Q_CM=0.144  Q_CM_loc=0.144  (4 communautes, 176 s)
+    ricci_snapshots_10     F1_LS=0.269  NMI_LS=0.089  Q_CM=0.011  Q_CM_loc=0.301  (24 communautes, 304 s)
+== scenario jitter, graine 4
+    plafond_observable     F1_LS=0.985  NMI_LS=0.947  Q_CM=0.017  Q_CM_loc=0.031  (15 communautes, 0 s)
+    piste_A                F1_LS=0.155  NMI_LS=0.022  Q_CM=0.001  Q_CM_loc=0.165  (78 communautes, 1579 s)
+    louvain_evenementiel   F1_LS=0.329  NMI_LS=0.020  Q_CM=0.000  Q_CM_loc=0.030  (12 communautes, 0 s)
+    ricci_agrege           F1_LS=0.277  NMI_LS=0.031  Q_CM=0.042  Q_CM_loc=0.042  (4 communautes, 501 s)
+    ricci_snapshots_10     F1_LS=0.296  NMI_LS=0.101  Q_CM=0.003  Q_CM_loc=0.098  (25 communautes, 817 s)
+
