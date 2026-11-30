@@ -195,7 +195,7 @@ def vers_format_lsfalo(communautes, echelle=100, t0=0.0):
 
 def lsfalo(L, verite=None, echelle=100, taille_min_clique=3, k_lsfalo=4, profondeur=None,
            c_overlap=2, taille_min_communaute=3, missing_mode="attach_Q", baseline_mode="cm",
-           choix_couche="modularite", silencieux=True):
+           choix_couche="modularite", silencieux=True, fichier_cliques=None):
     """Lance LSFALO (Random-Based) sur un link stream intervalle.
 
     Parametres de LSFALO (valeurs par defaut de ses scripts) : k_lsfalo = 4 (son
@@ -205,6 +205,8 @@ def lsfalo(L, verite=None, echelle=100, taille_min_clique=3, k_lsfalo=4, profond
 
     choix_couche : "modularite" (sans verite terrain) ou "oracle_f1" (meilleur F~1_LS,
     utilise la verite terrain comme dans les scripts de LSFALO).
+    fichier_cliques : fichier de cliques maximales deja calcule (ex. celui fourni
+    avec HSD11) ; les temps de L doivent alors etre ceux du fichier (echelle = 1).
     Renvoie un dictionnaire : communautes, couche, Q_par_couche, nb_cliques, infos.
     """
     io_utils = _module("io_utils")
@@ -217,7 +219,13 @@ def lsfalo(L, verite=None, echelle=100, taille_min_clique=3, k_lsfalo=4, profond
     if profondeur is None:
         profondeur = config.MAX_LATTICE_DEPTH
 
-    cliques = cliques_temporelles_maximales(L, taille_min=taille_min_clique)
+    if fichier_cliques is not None:
+        echelle = 1
+        with open(fichier_cliques) as f:
+            cliques = [(int(l.split()[0]), int(l.split()[1]), [int(x) for x in l.split()[2:]])
+                       for l in f if l.strip()]
+    else:
+        cliques = cliques_temporelles_maximales(L, taille_min=taille_min_clique)
     t0 = L.T[0]
     sortie = io.StringIO()
     with tempfile.TemporaryDirectory() as dossier, \

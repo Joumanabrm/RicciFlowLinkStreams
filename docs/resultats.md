@@ -83,7 +83,8 @@ Cette campagne a été lancée avant l'ajout de LSFALO, qui est traité à part 
    très au-dessus de la vérité terrain (0,19). En effet, O_u compte toutes les
    communautés traversées par u, à n'importe quel moment : un nœud qui change de
    communauté est pénalisé comme un nœud qui chevauche. La variante « locale »
-   corrige ce classement sur le scénario partition. Sur les scénarios chevauchants,
+   corrige ce classement sur le scénario partition, mais récompense la
+   fragmentation sur HSD11 (voir plus bas). Sur les scénarios chevauchants,
    les deux variantes restent peu informatives. À discuter avec Martin
    (voir `docs/piste_a.md`, section 6).
 
@@ -109,6 +110,71 @@ nœuds à Δ = 1), alors que LSFALO repose entièrement sur elles. Les scores pu
 dans l'article supposent sans doute d'autres réglages (n = 100, grille Δ × ϕ).
 **Il faut demander à Martin les paramètres exacts** (α, β, λ_in, λ_ext, T, nombre
 de découpes, correspondance de ϕ) avant toute comparaison chiffrée avec l'article.
+
+## Données réelles : HSD11 (section 7.3 de l'article)
+
+Lycée de Marseille, 2011 (SocioPatterns) : 126 élèves, environ 3,8 jours, fichiers
+fournis dans le dépôt LSFALO (link stream déjà Δ-transformé avec Δ = 600 s, 4 493
+liens). La vraie réponse comporte 12 communautés, soit 3 classes × 4 jours, dont
+les appartenances suivent les périodes de contact. Script : `experiences/hsd11.py` ;
+résultats : `resultats/hsd11/hsd11.csv` ; figure : `figures/hsd11/hsd11_communautes_vxt.png`.
+
+| méthode | F̃1_LS | NMI_LS | Q_CM (article) | Q_CM locale | communautés | durée (s) |
+|---|---|---|---|---|---|---|
+| *vraie réponse* | 1,000 | 1,000 | 0,059 | 0,864 | 12 | – |
+| **Louvain événementiel (δ = 3 600 s)** | **0,341** | 0,000 | 0,018 | 0,862 | 17 | 0,4 |
+| Louvain événementiel (δ = 600 s) | 0,265 | 0,000 | 0,005 | 0,948 | 86 | 1 |
+| **piste A (δ = 3 600 s)** | 0,243 | **0,086** | 0,025 | 0,865 | 80 | 342 |
+| piste A (δ = 600 s) | 0,201 | 0,000 | 0,004 | 0,902 | 338 | 684 |
+| Ricci snapshots (1 h) | 0,143 | 0,000 | 0,002 | 0,844 | 419 | 197 |
+| LSFALO (couche oracle) | 0,084 | 0,000 | 0,006 | 0,416 | 232 | – |
+| Ricci agrégé | 0,068 | 0,000 | 0,644 | 0,644 | 3 | 165 |
+| LSFALO (couche par modularité) | 0,043 | 0,000 | 0,033 | 0,155 | 59 | 48 |
+
+Durées mesurées sur 2 cœurs. Ce qu'on peut en dire :
+
+1. **LSFALO est reproduit à l'identique.** Avec le fichier de cliques de Martin,
+   notre adaptateur retrouve exactement les valeurs de son propre fichier de
+   résultats (`HSD11_LSFALO_..._results_Delta_600.txt`) : F̃1_LS = 0,043 pour la
+   couche choisie par Q (0,043112 chez lui), 0,084 pour la meilleure couche
+   (0,083296), Q = 0,033 (0,033054). Les scores bas de LSFALO, sur HSD11 comme sur
+   Mosaic, ne viennent donc pas de notre intégration.
+2. **La piste A sépare les jours, pas les classes.** À δ = 3 600 s, chaque nuit
+   produit une arête de persistance très longue, qui est coupée. Mais à
+   l'intérieur d'une journée, la piste A réunit presque toute la classe d'âge en
+   une seule communauté, alors que la vraie réponse en compte 3. À δ = 600 s,
+   elle fragmente (338 communautés). C'est la seule méthode dont la NMI_LS n'est
+   pas nulle (0,086), mais Louvain fait mieux en F̃1_LS (0,34 contre 0,24).
+3. **La NMI_LS ne discrimine presque plus.** Elle vaut 0 pour 8 méthodes sur 9,
+   y compris pour LSFALO dans le fichier de Martin. Avec de nombreuses petites
+   communautés, le critère de validité de Lancichinetti-Fortunato-Kertész (LFK) n'est
+   presque jamais satisfait : chaque H(X_i | Y) retombe sur H(X_i) et
+   l'information mutuelle devient nulle. Sur ces données, seul F̃1_LS distingue
+   les méthodes.
+4. **Aucune des deux modularités ne classe correctement les méthodes.** Q_CM
+   (article) donne la meilleure note au graphe agrégé (0,644, 3 communautés
+   couvrant toute la période), loin devant la vraie réponse (0,059) : chaque élève
+   traversant 4 communautés journalières est pénalisé par 1/16. La variante
+   « locale » corrige ce défaut, mais récompense la fragmentation : Louvain à
+   δ = 600 s (86 communautés) obtient 0,948, au-dessus de la vraie réponse
+   (0,864). Elle ne règle donc pas le problème : c'est à discuter avec Martin.
+5. **Le temps de calcul reste le point faible de la piste A** : 6 à 11 min sur
+   HSD11, le plus petit des 5 jeux réels, contre 1 s pour Louvain. HSD13 compte
+   188 500 contacts. Voir les accélérations ci-dessous.
+
+## Accélérations du calcul de la courbure
+
+* **POT** (bibliothèque de transport optimal en C) : utilisée automatiquement si
+  elle est installée. Résultat identique ; gain mesuré sur la machine de Joumana :
+  ×1,7 sur la piste A, ×3 à ×5 sur les baselines Ricci.
+* **Calcul en parallèle** (`processus`, option `--processus` des scripts, par défaut
+  nombre de cœurs − 1) : les arêtes sont réparties entre processus ; résultat
+  identique (test `test_courbure_parallele_identique`) ; ×1,7 sur 2 cœurs.
+* **Élagage des masses négligeables** (< 10⁻¹²) : avec p = 2, un voisin relié par
+  une arête de nuit (poids ≈ 17) reçoit une masse de l'ordre de e^(−289), mais sa
+  distance obligeait à explorer presque tout le graphe. Le retirer avant le calcul
+  des distances rend HSD11 faisable (18 s par itération à δ = 3 600 s), sans
+  changer les résultats Mosaic.
 
 ## Pistes pour la suite
 

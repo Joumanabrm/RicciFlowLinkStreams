@@ -1,0 +1,10 @@
+nb_detectees,nb_reference,f1_ls,nmi_ls,f1_1a1,ari,nmi_partition,q_cm,q_cm_locale,jeu,methode,duree_s,seuil,graphe_etats,graphe_aretes,graphe_interaction,graphe_persistance,graphe_composantes,lsfalo_couche
+12,12,1.0,1.0,1.0,1.0,1.0,0.0589,0.8643,HSD11,verite_terrain,0.0,,,,,,,
+80,12,0.2433,0.0855,0.3527,0.5957,0.6345,0.0249,0.8645,HSD11,piste_A_delta3600,342.2,3.0514,2289,6695,4532,2163,1,
+17,12,0.3405,0.0,0.2956,0.3979,0.4551,0.018,0.8623,HSD11,louvain_evenementiel_delta3600,0.2,,,,,,,
+338,12,0.201,0.0,0.2388,0.8317,0.8007,0.004,0.9017,HSD11,piste_A_delta600,684.5,3.7049,8191,18707,10642,8065,1,
+86,12,0.2649,0.0,0.2261,0.4302,0.4131,0.005,0.9478,HSD11,louvain_evenementiel_delta600,1.0,,,,,,,
+59,12,0.0433,0.0,0.0615,nan,nan,0.0331,0.155,HSD11,lsfalo,48.5,,,,,,,2
+232,12,0.0838,0.0,0.1242,nan,nan,0.0063,0.4157,HSD11,lsfalo_oracle,0.0,,,,,,,0
+3,12,0.0684,0.0,0.0746,0.0584,0.1365,0.6439,0.6439,HSD11,ricci_agrege,165.1,,,,,,,
+419,12,0.1432,0.0,0.0987,0.6263,0.655,0.0023,0.8441,HSD11,ricci_snapshots_3600,196.6,,,,,,,

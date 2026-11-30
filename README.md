@@ -65,11 +65,13 @@ src/ricci_ls/
   lsfalo.py              adaptateur LSFALO (cliques temporelles maximales + appel de son code)
   metriques.py           F1 1-1, ARI/NMI (origine) + F̃1_LS, NMI_LS, Q_LS^CM (article)
   mosaic.py              adaptateur Mosaic -> LinkStream + vérité terrain
+  sociopatterns.py       lecture des liens et de la vérité terrain SocioPatterns (format LSFALO)
   figures.py             courbures, poids, chirurgie, communautés dans V x T
 experiences/
   mosaic_piste_a.py      protocole comparatif sur Mosaic (+ ablation)
+  hsd11.py               donnée réelle HSD11 (SocioPatterns, fichiers du dépôt LSFALO)
   exemples_jouets.py     figures sur les petits exemples de donnees/
-tests/                   33 tests (pytest)
+tests/                   34 tests (pytest)
 docs/piste_a.md          note de formalisation (temps t / itération r, voisinage, distance, mesure)
 reproduire.py            script unique de reproduction
 ```
@@ -87,6 +89,7 @@ reproduire.py            script unique de reproduction
 | métriques | F1 1-1, ARI/NMI (partition) | + F̃1_LS, NMI_LS, Q_LS^CM de l'article | vérité terrain chevauchante, comparaison avec LSFALO/LSCPM |
 | baselines | agrégé, snapshots | + Louvain sur le même graphe événementiel | contrôle direct : le flot de Ricci apporte-t-il quelque chose ? |
 | transport optimal | `linprog` dense | `linprog` creux, POT si installé, reprise si HiGHS échoue | rapidité et robustesse |
+| calcul de la courbure | séquentiel | en parallèle (`--processus`), masses négligeables élaguées | HSD11 : 18 s par itération au lieu de plusieurs minutes |
 
 Les 28 tests d'origine ont été repris avec les mêmes exemples et les mêmes
 attentes, et ils passent. S'y ajoutent des tests d'équivalence de la courbure, de
@@ -100,6 +103,12 @@ réduction au cas statique, de l'adaptateur Mosaic et des métriques de l'articl
 | chevauchement | 0,23 / 0,06 | Louvain 0,38 / 0,07 ; snapshots 0,29 / 0,12 | 0,98 / 0,92 |
 | jitter | 0,18 / 0,04 | Louvain 0,36 / 0,07 ; snapshots 0,28 / 0,11 | 0,98 / 0,94 |
 
+Sur la donnée réelle HSD11 (lycée, section 7.3 de l'article), la piste A
+(δ = 3 600 s) obtient F̃1_LS = 0,24 : derrière Louvain sur le même graphe (0,34),
+devant les baselines Ricci (≤ 0,14) et LSFALO (0,04, valeur identique au fichier de
+résultats de Martin). Elle sépare bien les jours mais pas les 3 classes d'une
+même journée.
+
 Sans chevauchement, la piste A a la meilleure NMI_LS de toutes les méthodes testées,
 nettement au-dessus du flot de Ricci sur graphe agrégé ou par snapshots, et au même
 niveau que Louvain en F̃1_LS. Avec chevauchement, elle fragmente les communautés dans le temps :
@@ -111,5 +120,5 @@ pistes dans `docs/resultats.md`.
 * LSCPM (seconde méthode propre aux link streams citée par le sujet) ;
 * retrouver les paramètres Mosaic de l'article : avec les nôtres, LSFALO plafonne
   à F̃1_LS ≈ 0,3, loin des scores publiés (voir `docs/resultats.md`) ;
-* les données SocioPatterns (lycée, entreprise) ;
+* les 4 autres jeux SocioPatterns de l'article (HSD12, HSD13, WC1, WC2) ;
 * la piste B (courbure d'Ollivier-Ricci temporelle sur les nœuds temporels).
