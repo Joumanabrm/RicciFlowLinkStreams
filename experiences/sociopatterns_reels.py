@@ -6,7 +6,10 @@ Construction du link stream et de la verite terrain : ricci_ls.sociopatterns
 
     python experiences/sociopatterns_reels.py --jeux HSD12 InVS13 InVS15
     python experiences/sociopatterns_reels.py --jeux HSD13 --delta 600
+    python experiences/sociopatterns_reels.py --jeux HSD13 --methodes ricci_agrege ricci_snapshots
 """
+
+METHODES = ["piste_A", "louvain_evenementiel", "lsfalo", "ricci_agrege", "ricci_snapshots"]
 
 import argparse
 import os
@@ -51,30 +54,35 @@ def un_jeu(nom, args, lignes):
         noter("verite_terrain", V, 0.0)
     montrer = []
     d = args.resolution
-    t = time.perf_counter()
-    r = piste_a(L, representation="cases", resolution=d, lam=1 / d, p=2,
-                iterations=args.iterations, processus=args.processus)
-    montrer.append((f"Piste A (delta = {int(d)} s)",
-                    noter("piste_A", r["communautes"], time.perf_counter() - t,
-                          {f"graphe_{k}": v for k, v in resume(r["graphe"]).items()})))
-    t = time.perf_counter()
-    montrer.append(("Louvain evenementiel",
-                    noter("louvain_evenementiel", louvain_evenementiel(L, lam=1 / d, resolution=d),
-                          time.perf_counter() - t)))
-    if not args.sans_lsfalo:
+    if "piste_A" in args.methodes:
+        t = time.perf_counter()
+        r = piste_a(L, representation="cases", resolution=d, lam=1 / d, p=2,
+                    iterations=args.iterations, processus=args.processus)
+        montrer.append((f"Piste A (delta = {int(d)} s)",
+                        noter("piste_A", r["communautes"], time.perf_counter() - t,
+                              {f"graphe_{k}": v for k, v in resume(r["graphe"]).items()})))
+    if "louvain_evenementiel" in args.methodes:
+        t = time.perf_counter()
+        montrer.append(("Louvain evenementiel",
+                        noter("louvain_evenementiel", louvain_evenementiel(L, lam=1 / d, resolution=d),
+                              time.perf_counter() - t)))
+    if "lsfalo" in args.methodes and not args.sans_lsfalo:
         t = time.perf_counter()
         rl = lsfalo(L, verite=V)
         noter("lsfalo", rl["communautes"], time.perf_counter() - t,
               {"lsfalo_couche": rl["couche"], "lsfalo_cliques": rl["nb_cliques"]})
-    t = time.perf_counter()
-    noter("ricci_agrege", baseline_agrege(L, p=2, processus=args.processus), time.perf_counter() - t)
-    t = time.perf_counter()
-    noter("ricci_snapshots_3600", baseline_snapshots(L, 3600, p=2, processus=args.processus),
-          time.perf_counter() - t)
+    if "ricci_agrege" in args.methodes:
+        t = time.perf_counter()
+        noter("ricci_agrege", baseline_agrege(L, p=2, processus=args.processus), time.perf_counter() - t)
+    if "ricci_snapshots" in args.methodes:
+        t = time.perf_counter()
+        noter("ricci_snapshots_3600", baseline_snapshots(L, 3600, p=2, processus=args.processus),
+              time.perf_counter() - t)
 
     paires = ([("Verite terrain", V)] if V is not None else []) + montrer
-    figure_vxt(paires, L.T, sorted(L.V), os.path.join(args.figures, f"{nom}_communautes_vxt.png"),
-               titre=f"{nom} : communautes dans V x T")
+    if len(paires) > 1:
+        figure_vxt(paires, L.T, sorted(L.V), os.path.join(args.figures, f"{nom}_communautes_vxt.png"),
+                   titre=f"{nom} : communautes dans V x T")
 
 
 def main():
@@ -85,6 +93,8 @@ def main():
     ap.add_argument("--iterations", type=int, default=15)
     ap.add_argument("--processus", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--sans-lsfalo", action="store_true")
+    ap.add_argument("--methodes", nargs="+", default=METHODES, choices=METHODES,
+                    help="methodes a lancer (par defaut : toutes)")
     ap.add_argument("--donnees", default=os.path.join(RACINE, "donnees", "sociopatterns"))
     ap.add_argument("--sortie", default=os.path.join(RACINE, "sorties", "resultats"))
     ap.add_argument("--figures", default=os.path.join(RACINE, "sorties", "figures"))
