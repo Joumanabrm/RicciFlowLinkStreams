@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 sorties/
+# donnees SocioPatterns brutes : a telecharger (voir LISEZMOI.md)
+donnees/sociopatterns/*
+!donnees/sociopatterns/LISEZMOI.md

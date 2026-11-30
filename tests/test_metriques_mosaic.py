@@ -119,3 +119,24 @@ def test_evaluer_mosaic_verite_parfaite():
     r = evaluer(V, V, L.delta_transformation(1.0))
     assert abs(r["f1_ls"] - 1.0) < 1e-12 and abs(r["nmi_ls"] - 1.0) < 1e-12
     assert r["q_cm"] == r["q_cm"]   # pas nan
+
+
+# ------------------------------------------------------------------ SocioPatterns
+
+def test_reproduction_hsd11():
+    """Les fichiers bruts SocioPatterns redonnent exactement le link stream et la
+    verite terrain preparees par M. Waffo Kemgne pour HSD11 (Delta = 600 s)."""
+    import os
+    from conftest import RACINE
+    from ricci_ls.sociopatterns import charger_liens, charger_verite, construire_jeu
+    brut = os.path.join(RACINE, "donnees", "sociopatterns")
+    if not os.path.exists(os.path.join(brut, "highschool_2011.csv")):
+        pytest.skip("donnees brutes SocioPatterns absentes (voir donnees/sociopatterns/LISEZMOI.md)")
+    ex = os.path.join(RACINE, "external", "lsfalo", "data", "examples", "HSD11_delta_600")
+    L_m = charger_liens(os.path.join(ex, "HSD11_Delta_600_interval_increasing_without_loop_normalized.edges"))
+    V_m = charger_verite(os.path.join(ex, "HSD11_Delta_600_GT_interval_communities.txt"))
+    L, V, infos = construire_jeu("HSD11", brut, delta=600)
+    norm = lambda E: sorted((d, f, min(u, v), max(u, v)) for d, f, u, v in E)
+    assert norm(L.E) == norm(L_m.E)
+    cle = lambda C: tuple(sorted((u, tuple(fusionner_intervalles(I))) for u, I in C.membres.items()))
+    assert sorted(map(cle, V)) == sorted(map(cle, V_m))
