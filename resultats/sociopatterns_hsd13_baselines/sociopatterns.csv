@@ -1,0 +1,4 @@
+nb_detectees,nb_reference,f1_ls,nmi_ls,f1_1a1,ari,nmi_partition,q_cm,q_cm_locale,jeu,delta,methode,duree_s
+45,45,1.0,1.0,1.0,1.0,1.0,0.0406,0.8991,HSD13,600,verite_terrain,0.0
+7,45,0.064,0.0,0.066,0.0634,0.1959,0.7813,0.7813,HSD13,600,ricci_agrege,1084.1
+1107,45,0.1629,0.0,0.1182,0.6901,0.7732,0.0009,0.8972,HSD13,600,ricci_snapshots_3600,859.8
