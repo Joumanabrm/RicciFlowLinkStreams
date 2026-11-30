@@ -14,13 +14,26 @@ from .courbure import calculer_courbures
 
 
 def flot_ricci(G, iterations=20, pas=1.0, alpha=0.5, tolerance=1e-2, p=0,
-               garder_courbures=False, verbeux=False):
+               garder_courbures=False, verbeux=False, processus=1):
     """Modifie G en place ; renvoie l'historique (une entree par iteration).
 
     historique[r] = {"poids": {arete: poids}, "courbures": {...} (option), "duree": s}
+    processus > 1 : courbures calculees en parallele (meme pool pour toutes les iterations).
     """
     if G.number_of_edges() == 0:
         return []
+    executeur = None
+    if processus > 1 and G.number_of_edges() >= 200:
+        from concurrent.futures import ProcessPoolExecutor
+        executeur = ProcessPoolExecutor(max_workers=processus)
+    try:
+        return _iterer(G, iterations, pas, alpha, tolerance, p, garder_courbures, verbeux, executeur)
+    finally:
+        if executeur is not None:
+            executeur.shutdown()
+
+
+def _iterer(G, iterations, pas, alpha, tolerance, p, garder_courbures, verbeux, executeur):
     total_depart = G.size(weight="weight")
     historique = []
 
@@ -28,7 +41,7 @@ def flot_ricci(G, iterations=20, pas=1.0, alpha=0.5, tolerance=1e-2, p=0,
         debut = time.perf_counter()
         anciens = {(x, y): d["weight"] for x, y, d in G.edges(data=True)}
 
-        calculer_courbures(G, alpha, p)
+        calculer_courbures(G, alpha, p, executeur=executeur)
         courbures = {(x, y): d["courbure"] for x, y, d in G.edges(data=True)} if garder_courbures else None
 
         for x, y, d in G.edges(data=True):

@@ -213,3 +213,16 @@ def test_ordre_temporel_respecte():
                 assert t == s and u != v
             else:
                 assert u == v and t != s
+
+
+def test_courbure_parallele_identique():
+    # le calcul en parallele donne les memes courbures que le calcul sequentiel
+    from ricci_ls.mosaic import generer_mosaic
+    L, _, _, _ = generer_mosaic(seed=0, nodes=30, t_end=30.0, communities=3)
+    G = construire_graphe_evenementiel(L, resolution=3.0, lam=1 / 3)
+    assert G.number_of_edges() >= 200
+    A, B = G.copy(), G.copy()
+    calculer_courbures(A, p=2)
+    calculer_courbures(B, p=2, processus=2)
+    for x, y in G.edges():
+        assert abs(A[x][y]["courbure"] - B[x][y]["courbure"]) < 1e-6

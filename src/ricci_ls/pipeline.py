@@ -9,13 +9,14 @@ from .graphe_evenementiel import construire_graphe_evenementiel
 
 def piste_a(L, lam=1.0, resolution=None, representation=None, alpha=0.5, iterations=20, pas=1.0,
             tolerance=1e-2, p=0, regle="modularite", options_regle=None,
-            min_noeuds=2, garder_courbures=False, verbeux=False):
+            min_noeuds=2, garder_courbures=False, verbeux=False, processus=1):
     """Parametres (notations du sujet) :
         lam         lambda de d_lambda = cS + lambda |t' - t| (persistance)
         resolution  largeur des cases si representation = "cases"
         alpha       oisivete de la mesure locale ; p : mesure en exp(-w^p)
         iterations, pas (eta), tolerance : flot de Ricci
         regle       regle de chirurgie ("modularite", "ecart_type", "quantile")
+        processus   nombre de processus pour la courbure (resultat identique)
     Renvoie un dictionnaire :
         communautes, graphe (apres flot), graphe_coupe, seuil, coupees,
         historique, duree (s).
@@ -25,7 +26,8 @@ def piste_a(L, lam=1.0, resolution=None, representation=None, alpha=0.5, iterati
                                        representation=representation)
     historique = flot_ricci(G, iterations=iterations, pas=pas, alpha=alpha,
                             tolerance=tolerance, p=p,
-                            garder_courbures=garder_courbures, verbeux=verbeux)
+                            garder_courbures=garder_courbures, verbeux=verbeux,
+                            processus=processus)
     seuil = choisir_seuil(G, regle, **(options_regle or {}))
     H, coupees = couper(G, seuil)
     communautes = vers_communautes(H, min_noeuds=min_noeuds)

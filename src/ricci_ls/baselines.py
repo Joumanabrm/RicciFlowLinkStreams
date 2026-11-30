@@ -36,10 +36,10 @@ def graphe_agrege(L, debut, fin, ponderer=False):
     return G
 
 
-def groupes_par_ricci(G, iterations=20, regle="modularite", alpha=0.5, pas=1.0, p=0):
+def groupes_par_ricci(G, iterations=20, regle="modularite", alpha=0.5, pas=1.0, p=0, processus=1):
     if G.number_of_edges() == 0:
         return []
-    flot_ricci(G, iterations=iterations, alpha=alpha, pas=pas, p=p)
+    flot_ricci(G, iterations=iterations, alpha=alpha, pas=pas, p=p, processus=processus)
     H, _ = couper(G, choisir_seuil(G, regle))
     return [m for m in nx.connected_components(H) if len(m) >= 2]
 

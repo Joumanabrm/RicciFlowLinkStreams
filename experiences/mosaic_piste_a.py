@@ -50,6 +50,7 @@ SCENARIOS = {
 PISTE_A = dict(representation="cases", resolution=3.0, lam=1 / 3, alpha=0.5, p=2,
                iterations=15, pas=1.0, regle="modularite")
 DELTA_MODULARITE = 1.0      # Delta-transformation pour Q_LS^CM (liens instantanes -> [t, t + Delta])
+PROCESSUS = 1               # fixe par --processus (calcul de la courbure en parallele)
 DELTA_LSFALO = 2.0          # Delta-transformation donnee a LSFALO (il travaille sur des liens intervalles)
 
 
@@ -75,13 +76,14 @@ def un_run(nom, params_mosaic, graine, dossier_fig, segments=False, figures=True
 
     noter("plafond_observable", verite_observable(L, V), 0.0)
 
-    r = piste_a(L, garder_courbures=figures, **PISTE_A)
+    r = piste_a(L, garder_courbures=figures, processus=PROCESSUS, **PISTE_A)
     noter("piste_A", r["communautes"], r["duree"],
           {"iterations_faites": len(r["historique"]), "seuil": round(r["seuil"], 4),
            **{f"graphe_{k}": v for k, v in resume(r["graphe"]).items()}})
 
     if segments:
-        rs = piste_a(LD, **{**PISTE_A, "representation": "segments", "resolution": None, "lam": 1.0})
+        rs = piste_a(LD, processus=PROCESSUS,
+                     **{**PISTE_A, "representation": "segments", "resolution": None, "lam": 1.0})
         noter("piste_A_segments", rs["communautes"], rs["duree"],
               {**{f"graphe_{k}": v for k, v in resume(rs["graphe"]).items()}})
 
@@ -98,9 +100,9 @@ def un_run(nom, params_mosaic, graine, dossier_fig, segments=False, figures=True
         ro = lsfalo(L.delta_transformation(DELTA_LSFALO), verite=V, choix_couche="oracle_f1")
         noter("lsfalo_oracle", ro["communautes"], 0.0, {"lsfalo_couche": ro["couche"]})
     t = time.perf_counter()
-    noter("ricci_agrege", baseline_agrege(L, p=PISTE_A["p"]), time.perf_counter() - t)
+    noter("ricci_agrege", baseline_agrege(L, p=PISTE_A["p"], processus=PROCESSUS), time.perf_counter() - t)
     t = time.perf_counter()
-    noter("ricci_snapshots_10", baseline_snapshots(L, 10.0, p=PISTE_A["p"]), time.perf_counter() - t)
+    noter("ricci_snapshots_10", baseline_snapshots(L, 10.0, p=PISTE_A["p"], processus=PROCESSUS), time.perf_counter() - t)
 
     if figures:
         noeuds = list(range(params_mosaic.get("nodes", 60)))
@@ -140,12 +142,12 @@ def ablation(L, V, r_ref, dossier):
         H, _ = couper(G, choisir_seuil(G, regle))
         noter("regle", regle, vers_communautes(H), 0)
     for res_ in [1.0, 2.0, 5.0]:
-        r = piste_a(L, **{**PISTE_A, "resolution": res_, "lam": 1 / res_})
+        r = piste_a(L, processus=PROCESSUS, **{**PISTE_A, "resolution": res_, "lam": 1 / res_})
         noter("resolution", res_, r["communautes"], r["duree"])
     for lam in [0.1, 1.0]:
-        r = piste_a(L, **{**PISTE_A, "lam": lam})
+        r = piste_a(L, processus=PROCESSUS, **{**PISTE_A, "lam": lam})
         noter("lambda", lam, r["communautes"], r["duree"])
-    r = piste_a(L, **{**PISTE_A, "p": 0})
+    r = piste_a(L, processus=PROCESSUS, **{**PISTE_A, "p": 0})
     noter("p", 0, r["communautes"], r["duree"])
     ecrire_csv(lignes, os.path.join(dossier, "ablation.csv"))
     return lignes
@@ -192,6 +194,8 @@ def main():
     ap.add_argument("--segments", action="store_true",
                     help="ajoute la Piste A en representation 'segments' (Delta-transformation, plus lent)")
     ap.add_argument("--ablation", action="store_true", help="etude de sensibilite sur la 1re instance")
+    ap.add_argument("--processus", type=int, default=max(1, (os.cpu_count() or 2) - 1),
+                    help="processus pour la courbure (defaut : nombre de coeurs - 1 ; resultat identique)")
     # par defaut : dossier de brouillon ignore par git, pour qu'un essai n'ecrase
     # jamais les resultats publies dans resultats/ et figures/
     ap.add_argument("--sortie", default=os.path.join(RACINE, "sorties", "resultats"),
@@ -199,6 +203,9 @@ def main():
     ap.add_argument("--figures", default=os.path.join(RACINE, "sorties", "figures"),
                     help="dossier des figures (defaut : sorties/figures, ignore par git)")
     args = ap.parse_args()
+    global PROCESSUS
+    PROCESSUS = args.processus
+    print(f"Courbure calculee avec {PROCESSUS} processus", flush=True)
     os.makedirs(args.sortie, exist_ok=True)
     os.makedirs(args.figures, exist_ok=True)
 
@@ -219,7 +226,8 @@ def main():
     with open(os.path.join(args.sortie, "parametres.json"), "w", encoding="utf-8") as f:
         json.dump({"piste_a": PISTE_A, "scenarios": SCENARIOS, "graines": args.graines,
                    "noeuds": args.noeuds, "duree": args.duree,
-                   "delta_modularite": DELTA_MODULARITE, "delta_lsfalo": DELTA_LSFALO}, f, indent=2)
+                   "delta_modularite": DELTA_MODULARITE, "delta_lsfalo": DELTA_LSFALO,
+                   "processus": PROCESSUS}, f, indent=2)
     if args.ablation and premiere is not None:
         print("\n== Ablation (premiere instance)")
         L, V, r = premiere

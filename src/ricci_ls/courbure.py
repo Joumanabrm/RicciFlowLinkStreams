@@ -89,13 +89,30 @@ class _Distances:
         return d
 
 
+SEUIL_MASSE = 1e-12
+
+
+def _elaguer(m):
+    """Retire les masses negligeables (< SEUIL_MASSE) et renormalise.
+
+    Avec p > 0, un voisin tres eloigne (ex. persistance a travers une nuit, poids
+    17 au lieu de 1) recoit exp(-w^p) ~ 1e-126 : sa contribution au transport est
+    nulle en pratique, mais sa distance obligerait le Dijkstra borne a explorer
+    presque tout le graphe.  L'ecart sur la courbure est inferieur a 1e-11.
+    """
+    gardes = {a: v for a, v in m.items() if v >= SEUIL_MASSE}
+    total = sum(gardes.values())
+    return {a: v / total for a, v in gardes.items()}
+
+
 def courbure_arete(G, x, y, alpha=0.5, p=0, distances=None):
     if distances is None:
         distances = _Distances(G)
-    mu = mesure(G, x, alpha, p)
-    nu = mesure(G, y, alpha, p)
-    wx = max(G[x][v]["weight"] for v in G.neighbors(x))
-    wy = max(G[y][v]["weight"] for v in G.neighbors(y))
+    mu = _elaguer(mesure(G, x, alpha, p))
+    nu = _elaguer(mesure(G, y, alpha, p))
+    # borne d(a, b) <= w(a, x) + w(x, y) + w(y, b) sur les supports gardes
+    wx = max((G[x][a]["weight"] for a in mu if a != x), default=0.0)
+    wy = max((G[y][b]["weight"] for b in nu if b != y), default=0.0)
     rayon = wx + G[x][y]["weight"] + wy
 
     sources, cibles = list(mu), list(nu)
@@ -108,13 +125,51 @@ def courbure_arete(G, x, y, alpha=0.5, p=0, distances=None):
     return 1 - W / d_xy, d_xy
 
 
-def calculer_courbures(G, alpha=0.5, p=0):
-    """Range la courbure dans G[x][y]["courbure"] et d(x, y) dans "distance"."""
+def _courbures_bloc(aretes_ponderees, bloc, alpha, p):
+    """Travail d'un processus : reconstruit G et calcule la courbure d'un bloc d'aretes."""
+    G = nx.Graph()
+    G.add_weighted_edges_from(aretes_ponderees)
     distances = _Distances(G)
-    for x, y in G.edges():
-        k, d = courbure_arete(G, x, y, alpha, p, distances)
-        G[x][y]["courbure"] = k
-        G[x][y]["distance"] = d
+    return [courbure_arete(G, x, y, alpha, p, distances) for x, y in bloc]
+
+
+def calculer_courbures(G, alpha=0.5, p=0, processus=1, executeur=None):
+    """Range la courbure dans G[x][y]["courbure"] et d(x, y) dans "distance".
+
+    processus > 1 (ou un executeur concurrent.futures fourni) : les aretes sont
+    reparties en blocs contigus entre plusieurs processus.  Resultat identique au
+    calcul sequentiel ; sous Windows, le script appelant doit etre protege par
+    `if __name__ == "__main__":`.
+    """
+    aretes = list(G.edges())
+    if (executeur is None and processus <= 1) or len(aretes) < 200:
+        distances = _Distances(G)
+        for x, y in aretes:
+            k, d = courbure_arete(G, x, y, alpha, p, distances)
+            G[x][y]["courbure"] = k
+            G[x][y]["distance"] = d
+        return
+
+    from concurrent.futures import ProcessPoolExecutor
+    ponderees = [(x, y, d["weight"]) for x, y, d in G.edges(data=True)]
+    # blocs contigus d'aretes triees : des aretes voisines partagent leurs Dijkstra
+    aretes.sort(key=lambda e: (str(e[0]), str(e[1])))
+    nb = executeur._max_workers if executeur is not None else processus
+    taille = -(-len(aretes) // (4 * nb))
+    blocs = [aretes[i:i + taille] for i in range(0, len(aretes), taille)]
+
+    def lancer(ex):
+        futurs = [ex.submit(_courbures_bloc, ponderees, b, alpha, p) for b in blocs]
+        for bloc, futur in zip(blocs, futurs):
+            for (x, y), (k, d) in zip(bloc, futur.result()):
+                G[x][y]["courbure"] = k
+                G[x][y]["distance"] = d
+
+    if executeur is not None:
+        lancer(executeur)
+    else:
+        with ProcessPoolExecutor(max_workers=processus) as ex:
+            lancer(ex)
 
 
 def calculer_courbures_reference(G, alpha=0.5, p=0):
