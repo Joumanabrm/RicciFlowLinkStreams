@@ -194,6 +194,8 @@ résultats : `resultats/sociopatterns/sociopatterns_delta600.csv` ; figures :
 | Ricci snapshots (1 h) | 0,14 / 0,00 | 0,11 / 0,00 | non lancé |
 | Ricci agrégé | 0,07 / 0,00 | 0,02 / 0,00 | non lancé |
 | LSFALO | 0,04 / 0,00 | 0,03 / 0,00 | 0,03 / 0,00 |
+| LSCPM, k choisi par Q | 0,03 / 0,00 (k = 5) | 0,01 / 0,00 (k = 5) | 0,02 / 0,00 (k = 5) |
+| LSCPM, meilleur k (k = 3) | 0,08 / 0,00 | 0,05 / 0,00 | 0,07 / 0,00 |
 | durée de la piste A | 6 min | 11 min | 47 min |
 
 Sur HSD13, les deux baselines Ricci n'ont pas été lancées : elles auraient demandé
@@ -207,6 +209,7 @@ HSD11 et HSD12.
 | piste A | 0,016 / 0,91 | 0,015 / 0,87 |
 | Louvain événementiel | 0,012 / 0,93 | 0,009 / 0,90 |
 | LSFALO | 0,011 / 0,09 | 0,020 / 0,06 |
+| LSCPM (k choisi par Q) | 0,007 / 0,01 (k = 4) | 0,017 / 0,04 (k = 5) |
 | Ricci agrégé | **0,64** / 0,64 | **0,50** / 0,50 |
 | Ricci snapshots (1 h) | 0,001 / 0,94 | 0,000 / 0,91 |
 
@@ -224,8 +227,15 @@ Ce qu'on peut en dire :
    d'interaction entre classes (pauses, cantine) ne s'allongent pas assez pour être
    séparées. Piste à tester : choisir le seuil *à l'intérieur de chaque journée*,
    ou retirer les arêtes de nuit avant de choisir le seuil.
-3. **LSFALO reste très bas partout** (F̃1_LS ≤ 0,04), ce qui est cohérent avec son
-   propre fichier de résultats HSD11.
+3. **Les deux méthodes à base de cliques restent très basses partout.** LSFALO a
+   F̃1_LS ≤ 0,04, ce qui est cohérent avec le propre fichier de résultats HSD11 de
+   Martin. LSCPM atteint au mieux 0,08 (k = 3, choisi avec la vraie réponse) et
+   0,01 à 0,03 quand k est choisi par la modularité. Sur HSD11, LSCPM à k = 3 et la
+   couche 0 de LSFALO donnent exactement les mêmes scores (232 communautés). Les
+   deux méthodes produisent des centaines de petites communautés, issues de
+   cliques, très loin des classes de 30 à 45 élèves de la vraie réponse. LSCPM est
+   en revanche très rapide (quelques secondes, même sur HSD13). Résultats :
+   `resultats/sociopatterns/lscpm_delta600.csv`.
 4. **Les deux modularités confirment leurs défauts.** Q_CM (article) place
    toujours le graphe agrégé en tête (0,50 à 0,68), alors que la vraie réponse
    obtient 0,02 à 0,06. La variante locale donne plus de 0,85 à toutes les
@@ -248,6 +258,14 @@ Ce qu'on peut en dire :
   distance obligeait à explorer presque tout le graphe. Le retirer avant le calcul
   des distances rend HSD11 faisable (18 s par itération à δ = 3 600 s), sans
   changer les résultats Mosaic.
+
+## LSCPM sur Mosaic
+
+LSCPM (Δ = 2, temps × 100) sur la graine 0 : F̃1_LS = 0,12 au mieux sans
+chevauchement (k = 3) et 0,19 avec chevauchement (k = 3), contre 0,60 et 0,27
+pour la piste A. Comme LSFALO, il souffre du petit nombre de cliques produites par
+nos paramètres Mosaic. LSCPM est maintenant inclus dans `experiences/mosaic_piste_a.py`
+(une ligne par k, plus k choisi par Q).
 
 ## Pistes pour la suite
 

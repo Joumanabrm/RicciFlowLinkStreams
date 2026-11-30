@@ -8,7 +8,8 @@ Ce dépôt repart de deux bases :
 * le **générateur Overlapping Mosaic** de Martin Waffo Kemgne, embarqué tel quel
   dans `external/OverlappingMosaicBenchmark/` (voir `external/LISEZMOI.md`) ;
 * son implémentation de **LSFALO**, embarquée telle quelle dans `external/lsfalo/`,
-  utilisée comme baseline propre aux link streams ;
+  et le code officiel de **LSCPM** (Baudin et al., TIME 2023), dans `external/lscpm/` :
+  les deux baselines propres aux link streams du sujet ;
 * le **prototype de la piste A** du dépôt
   [Link_Stream_Community](https://github.com/Joumanabrm/Link_Stream_Community) :
   graphe événementiel, courbure d'Ollivier-Ricci, flot, chirurgie, baselines et
@@ -53,6 +54,7 @@ print(evaluer(r["communautes"], verite, L.delta_transformation(1.0)))
 ```
 external/OverlappingMosaicBenchmark/   générateur de M. Waffo Kemgne (non modifié)
 external/lsfalo/                       LSFALO de M. Waffo Kemgne (non modifié)
+external/lscpm/                        LSCPM, code officiel (licence MIT, non modifié)
 src/ricci_ls/
   linkstream.py          link stream instantané / intervalle, Δ-transformation
   communaute.py          communauté temporelle {(u, I_u)}
@@ -63,6 +65,7 @@ src/ricci_ls/
   pipeline.py            piste_a(L, ...) : méthode complète
   baselines.py           graphe agrégé, snapshots, Louvain sur graphe événementiel
   lsfalo.py              adaptateur LSFALO (cliques temporelles maximales + appel de son code)
+  lscpm.py               adaptateur LSCPM (k = 3 à 7, k choisi par la modularité)
   metriques.py           F1 1-1, ARI/NMI (origine) + F̃1_LS, NMI_LS, Q_LS^CM (article)
   mosaic.py              adaptateur Mosaic -> LinkStream + vérité terrain
   sociopatterns.py       SocioPatterns : fichiers bruts -> link stream + vraie réponse (classe x jour)
@@ -72,7 +75,7 @@ experiences/
   hsd11.py               HSD11 à partir des fichiers préparés par Martin (dépôt LSFALO)
   sociopatterns_reels.py les 5 jeux SocioPatterns à partir des fichiers bruts
   exemples_jouets.py     figures sur les petits exemples de donnees/
-tests/                   35 tests (pytest)
+tests/                   38 tests (pytest)
 docs/piste_a.md          note de formalisation (temps t / itération r, voisinage, distance, mesure)
 reproduire.py            script unique de reproduction
 ```
@@ -107,7 +110,7 @@ réduction au cas statique, de l'adaptateur Mosaic et des métriques de l'articl
 Sur les données réelles SocioPatterns (section 7.3 de l'article), reconstruites
 à l'identique de celles de Martin, la piste A obtient F̃1_LS = 0,12 à 0,24 sur les
 trois lycées. Elle est derrière Louvain sur le même graphe (0,30 à 0,37) et devant
-LSFALO (≤ 0,04). Elle sépare parfaitement les journées mais pas les classes d'une
+LSFALO et LSCPM (≤ 0,08). Elle sépare parfaitement les journées mais pas les classes d'une
 même journée.
 
 Sans chevauchement, la piste A a la meilleure NMI_LS de toutes les méthodes testées,
@@ -118,7 +121,6 @@ pistes dans `docs/resultats.md`.
 
 ## Reste à faire (hors piste A)
 
-* LSCPM (seconde méthode propre aux link streams citée par le sujet) ;
 * retrouver les paramètres Mosaic de l'article : avec les nôtres, LSFALO plafonne
   à F̃1_LS ≈ 0,3, loin des scores publiés (voir `docs/resultats.md`) ;
 * identifier les fichiers WC1 et WC2 de l'article (les jeux InVS ne correspondent pas à ses tailles) ;

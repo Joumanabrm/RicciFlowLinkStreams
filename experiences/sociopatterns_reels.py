@@ -9,7 +9,7 @@ Construction du link stream et de la verite terrain : ricci_ls.sociopatterns
     python experiences/sociopatterns_reels.py --jeux HSD13 --methodes ricci_agrege ricci_snapshots
 """
 
-METHODES = ["piste_A", "louvain_evenementiel", "lsfalo", "ricci_agrege", "ricci_snapshots"]
+METHODES = ["piste_A", "louvain_evenementiel", "lsfalo", "lscpm", "ricci_agrege", "ricci_snapshots"]
 
 import argparse
 import os
@@ -25,6 +25,7 @@ from ricci_ls.baselines import baseline_agrege, baseline_snapshots, louvain_even
 from ricci_ls.figures import figure_vxt                                                 # noqa: E402
 from ricci_ls.graphe_evenementiel import resume                                         # noqa: E402
 from ricci_ls.lsfalo import lsfalo                                                      # noqa: E402
+from ricci_ls.lscpm import lscpm_meilleur_k                                             # noqa: E402
 from ricci_ls.metriques import evaluer, modularite_ls_cm                                # noqa: E402
 from ricci_ls.pipeline import piste_a                                                   # noqa: E402
 from ricci_ls.sociopatterns import JEUX, construire_jeu                                 # noqa: E402
@@ -71,6 +72,12 @@ def un_jeu(nom, args, lignes):
         rl = lsfalo(L, verite=V)
         noter("lsfalo", rl["communautes"], time.perf_counter() - t,
               {"lsfalo_couche": rl["couche"], "lsfalo_cliques": rl["nb_cliques"]})
+    if "lscpm" in args.methodes:
+        t = time.perf_counter()
+        rc = lscpm_meilleur_k(L)
+        noter("lscpm", rc["communautes"], time.perf_counter() - t, {"lscpm_k": rc["k"]})
+        for k, comms in rc["par_k"].items():     # l'article rapporte chaque k
+            noter(f"lscpm_k{k}", comms, 0.0)
     if "ricci_agrege" in args.methodes:
         t = time.perf_counter()
         noter("ricci_agrege", baseline_agrege(L, p=2, processus=args.processus), time.perf_counter() - t)

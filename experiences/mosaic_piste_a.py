@@ -3,7 +3,7 @@
 Pour chaque scenario et chaque graine :
   1. generation Mosaic (generateur de M. Waffo Kemgne, inchange) ;
   2. Piste A (graphe evenementiel + flot de Ricci + chirurgie) ;
-  3. baselines : graphe agrege, snapshots, Louvain sur le meme graphe evenementiel, LSFALO ;
+  3. baselines : graphe agrege, snapshots, Louvain sur le meme graphe evenementiel, LSFALO, LSCPM ;
   4. metriques de l'article : F~1_LS, NMI_LS, Q_LS^CM (+ F1 1-1, ARI / NMI si partition).
 
 Par defaut, les sorties vont dans sorties/ (ignore par git). Pour une campagne
@@ -33,6 +33,7 @@ from ricci_ls.figures import (etiqueter_aretes, figure_chirurgie, figure_courbur
                               figure_poids, figure_vxt)
 from ricci_ls.graphe_evenementiel import construire_graphe_evenementiel, resume          # noqa: E402
 from ricci_ls.lsfalo import lsfalo                                                        # noqa: E402
+from ricci_ls.lscpm import lscpm_meilleur_k                                               # noqa: E402
 from ricci_ls.metriques import evaluer                                                    # noqa: E402
 from ricci_ls.mosaic import generer_mosaic, proportion_liens_internes, verite_observable  # noqa: E402
 from ricci_ls.pipeline import piste_a                                                     # noqa: E402
@@ -99,6 +100,11 @@ def un_run(nom, params_mosaic, graine, dossier_fig, segments=False, figures=True
         # reference seulement : couche choisie avec la verite terrain, comme dans les scripts LSFALO
         ro = lsfalo(L.delta_transformation(DELTA_LSFALO), verite=V, choix_couche="oracle_f1")
         noter("lsfalo_oracle", ro["communautes"], 0.0, {"lsfalo_couche": ro["couche"]})
+    t = time.perf_counter()
+    rc = lscpm_meilleur_k(L.delta_transformation(DELTA_LSFALO), echelle=100)
+    noter("lscpm", rc["communautes"], time.perf_counter() - t, {"lscpm_k": rc["k"]})
+    for k, comms in rc["par_k"].items():     # l'article rapporte chaque k
+        noter(f"lscpm_k{k}", comms, 0.0)
     t = time.perf_counter()
     noter("ricci_agrege", baseline_agrege(L, p=PISTE_A["p"], processus=PROCESSUS), time.perf_counter() - t)
     t = time.perf_counter()

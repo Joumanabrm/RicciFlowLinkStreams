@@ -64,3 +64,27 @@ modularité `cm`) avec les réglages de ses scripts.
    temps Mosaic par 100 et décalons l'origine.
 5. Nos implémentations de F̃1_LS et NMI_LS donnent exactement les mêmes valeurs
    que les siennes (test `tests/test_lsfalo.py`).
+
+---
+
+# LSCPM
+
+`lscpm/` est une **copie non modifiée** du code officiel de LSCPM
+(A. Baudin, L. Tabourier, C. Magnien, TIME 2023 ; licence MIT) :
+https://gitlab.lip6.fr/baudin/lscpm (archive `lscpm-master.zip` du 30/11/2026).
+Ce sont les scripts `LS_kCliques.py` et `LS_CPM.py` qu'appelait le notebook de
+Martin (`external/lsfalo/backups/clique_based_notebook_raw.py`, `run_lscpm_for_k`).
+
+`src/ricci_ls/lscpm.py` écrit le link stream au format attendu, enchaîne les deux
+scripts comme `lscpm.sh` (sans bash, pour Windows) et relit les communautés. Sa
+sortie est identique à celle de `lscpm.sh` (test `tests/test_lscpm.py`).
+
+## Points remarqués
+
+1. Dans le notebook de Martin, `parse_lscpm_output_to_layers` ne lit que le
+   **premier** intervalle de chaque nœud (`time_tokens[:2]`), alors que LSCPM en
+   donne souvent plusieurs (`u - b1 e1, b2 e2, ...`). Si les résultats LSCPM de
+   l'article ont été lus avec cette fonction, les appartenances sont tronquées.
+   (Le parseur de `src/random_based/io_utils.py` lit bien tous les intervalles.)
+2. Sur HSD11 (Δ = 600 s), LSCPM avec k = 3 et la couche 0 de LSFALO donnent
+   exactement les mêmes scores (232 communautés, F̃1_LS = 0,084, Q = 0,006).
