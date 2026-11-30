@@ -65,13 +65,14 @@ src/ricci_ls/
   lsfalo.py              adaptateur LSFALO (cliques temporelles maximales + appel de son code)
   metriques.py           F1 1-1, ARI/NMI (origine) + F̃1_LS, NMI_LS, Q_LS^CM (article)
   mosaic.py              adaptateur Mosaic -> LinkStream + vérité terrain
-  sociopatterns.py       lecture des liens et de la vérité terrain SocioPatterns (format LSFALO)
+  sociopatterns.py       SocioPatterns : fichiers bruts -> link stream + vraie réponse (classe x jour)
   figures.py             courbures, poids, chirurgie, communautés dans V x T
 experiences/
   mosaic_piste_a.py      protocole comparatif sur Mosaic (+ ablation)
-  hsd11.py               donnée réelle HSD11 (SocioPatterns, fichiers du dépôt LSFALO)
+  hsd11.py               HSD11 à partir des fichiers préparés par Martin (dépôt LSFALO)
+  sociopatterns_reels.py les 5 jeux SocioPatterns à partir des fichiers bruts
   exemples_jouets.py     figures sur les petits exemples de donnees/
-tests/                   34 tests (pytest)
+tests/                   35 tests (pytest)
 docs/piste_a.md          note de formalisation (temps t / itération r, voisinage, distance, mesure)
 reproduire.py            script unique de reproduction
 ```
@@ -103,10 +104,10 @@ réduction au cas statique, de l'adaptateur Mosaic et des métriques de l'articl
 | chevauchement | 0,23 / 0,06 | Louvain 0,38 / 0,07 ; snapshots 0,29 / 0,12 | 0,98 / 0,92 |
 | jitter | 0,18 / 0,04 | Louvain 0,36 / 0,07 ; snapshots 0,28 / 0,11 | 0,98 / 0,94 |
 
-Sur la donnée réelle HSD11 (lycée, section 7.3 de l'article), la piste A
-(δ = 3 600 s) obtient F̃1_LS = 0,24 : derrière Louvain sur le même graphe (0,34),
-devant les baselines Ricci (≤ 0,14) et LSFALO (0,04, valeur identique au fichier de
-résultats de Martin). Elle sépare bien les jours mais pas les 3 classes d'une
+Sur les données réelles SocioPatterns (section 7.3 de l'article), reconstruites
+à l'identique de celles de Martin, la piste A obtient F̃1_LS = 0,12 à 0,24 sur les
+trois lycées. Elle est derrière Louvain sur le même graphe (0,30 à 0,37) et devant
+LSFALO (≤ 0,04). Elle sépare parfaitement les journées mais pas les classes d'une
 même journée.
 
 Sans chevauchement, la piste A a la meilleure NMI_LS de toutes les méthodes testées,
@@ -120,5 +121,5 @@ pistes dans `docs/resultats.md`.
 * LSCPM (seconde méthode propre aux link streams citée par le sujet) ;
 * retrouver les paramètres Mosaic de l'article : avec les nôtres, LSFALO plafonne
   à F̃1_LS ≈ 0,3, loin des scores publiés (voir `docs/resultats.md`) ;
-* les 4 autres jeux SocioPatterns de l'article (HSD12, HSD13, WC1, WC2) ;
+* identifier les fichiers WC1 et WC2 de l'article (les jeux InVS ne correspondent pas à ses tailles) ;
 * la piste B (courbure d'Ollivier-Ricci temporelle sur les nœuds temporels).

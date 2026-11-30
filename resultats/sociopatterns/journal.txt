@@ -1,0 +1,24 @@
+== InVS13 : {'jeu': 'InVS13', 'delta': 600, 'origine': 0, 'contacts': 9827, 'liens': 2306, 'noeuds': 92, 'jours': 10, 'groupes': 5, 'communautes_verite': None}
+    piste_A                    Q_CM=0.016  Q_CM_loc=0.908  (20 communautes, 132 s)
+    louvain_evenementiel       Q_CM=0.012  Q_CM_loc=0.932  (33 communautes, 0 s)
+    lsfalo                     Q_CM=0.011  Q_CM_loc=0.088  (86 communautes, 1 s)
+    ricci_agrege               Q_CM=0.643  Q_CM_loc=0.643  (4 communautes, 48 s)
+    ricci_snapshots_3600       Q_CM=0.001  Q_CM_loc=0.938  (878 communautes, 101 s)
+== HSD12 : {'jeu': 'HSD12', 'delta': 600, 'origine': 1353283200, 'contacts': 45047, 'liens': 7482, 'noeuds': 180, 'jours': 7, 'groupes': 5, 'communautes_verite': 35}
+    verite_terrain             F1_LS=1.000  NMI_LS=1.000  Q_CM=0.025  Q_CM_loc=0.884  (35 communautes, 0 s)
+    piste_A                    F1_LS=0.120  NMI_LS=0.000  Q_CM=0.024  Q_CM_loc=0.832  (10 communautes, 670 s)
+    louvain_evenementiel       F1_LS=0.301  NMI_LS=0.000  Q_CM=0.015  Q_CM_loc=0.911  (28 communautes, 1 s)
+    lsfalo                     F1_LS=0.025  NMI_LS=0.000  Q_CM=0.012  Q_CM_loc=0.048  (83 communautes, 13 s)
+    ricci_agrege               F1_LS=0.020  NMI_LS=0.000  Q_CM=0.677  Q_CM_loc=0.677  (4 communautes, 220 s)
+    ricci_snapshots_3600       F1_LS=0.113  NMI_LS=0.000  Q_CM=0.001  Q_CM_loc=0.875  (1230 communautes, 409 s)
+== InVS15 : {'jeu': 'InVS15', 'delta': 600, 'origine': 0, 'contacts': 78249, 'liens': 12837, 'noeuds': 217, 'jours': 10, 'groupes': 12, 'communautes_verite': None}
+    piste_A                    Q_CM=0.015  Q_CM_loc=0.873  (15 communautes, 1199 s)
+    louvain_evenementiel       Q_CM=0.009  Q_CM_loc=0.895  (29 communautes, 1 s)
+    lsfalo                     Q_CM=0.020  Q_CM_loc=0.063  (90 communautes, 96 s)
+    ricci_agrege               Q_CM=0.503  Q_CM_loc=0.503  (3 communautes, 854 s)
+    ricci_snapshots_3600       Q_CM=0.000  Q_CM_loc=0.914  (2076 communautes, 663 s)
+== HSD13 : {'jeu': 'HSD13', 'delta': 600, 'origine': 1385942400, 'contacts': 188508, 'liens': 22012, 'noeuds': 327, 'jours': 5, 'groupes': 9, 'communautes_verite': 45}
+    verite_terrain             F1_LS=1.000  NMI_LS=1.000  Q_CM=0.041  Q_CM_loc=0.899  (45 communautes, 0 s)
+    piste_A                    F1_LS=0.225  NMI_LS=0.041  Q_CM=0.015  Q_CM_loc=0.853  (256 communautes, 2815 s)
+    louvain_evenementiel       F1_LS=0.370  NMI_LS=0.047  Q_CM=0.020  Q_CM_loc=0.898  (26 communautes, 1 s)
+    lsfalo                     F1_LS=0.032  NMI_LS=0.000  Q_CM=0.006  Q_CM_loc=0.090  (195 communautes, 402 s)

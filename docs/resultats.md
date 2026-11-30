@@ -162,6 +162,79 @@ Durées mesurées sur 2 cœurs. Ce qu'on peut en dire :
    HSD11, le plus petit des 5 jeux réels, contre 1 s pour Louvain. HSD13 compte
    188 500 contacts. Voir les accélérations ci-dessous.
 
+## Les cinq jeux SocioPatterns, à partir des fichiers bruts
+
+**Reconstruction validée.** À partir des fichiers bruts de sociopatterns.org
+(`donnees/sociopatterns/LISEZMOI.md`), `ricci_ls.sociopatterns` redonne **exactement**
+les fichiers HSD11 préparés par Martin : les 4 493 liens Δ-transformés et les
+12 communautés de la vraie réponse (test `test_reproduction_hsd11`). Sa règle :
+une communauté par **classe × journée**, une journée étant un bloc d'activité entre
+deux pauses de plus de 4 h. Chaque élève est membre de la communauté de sa classe
+pendant tous ses contacts de la journée, quel que soit l'interlocuteur. Les
+enseignants sont exclus. Sa vraie réponse a été construite avant le retrait d'un
+contact de l'élève 43 avec lui-même. La même règle donne 35 communautés pour HSD12
+(5 classes × 7 jours) et 45 pour HSD13 (9 classes × 5 jours).
+
+**Lieux de travail : correspondance à vérifier.** Les fichiers InVS13 (92 personnes,
+9 827 contacts) et InVS15 (217 personnes, 78 249 contacts) ne correspondent pas aux
+tailles de WC1 (145 personnes, 1 193 contacts) et WC2 (403 personnes, 9,6k contacts)
+données dans le tableau 1 de l'article. Il faut demander à Martin quels fichiers il
+a utilisés.
+
+Script : `experiences/sociopatterns_reels.py` (Δ = 600 s, piste A à δ = 3 600 s) ;
+résultats : `resultats/sociopatterns/sociopatterns_delta600.csv` ; figures :
+`figures/sociopatterns/`. Durées mesurées sur 2 cœurs.
+
+**Lycées (avec vraie réponse) : F̃1_LS / NMI_LS**
+
+| méthode | HSD11 | HSD12 | HSD13 |
+|---|---|---|---|
+| **Louvain événementiel** | **0,34** / 0,00 | **0,30** / 0,00 | **0,37** / 0,05 |
+| piste A | 0,24 / 0,09 | 0,12 / 0,00 | 0,23 / 0,04 |
+| Ricci snapshots (1 h) | 0,14 / 0,00 | 0,11 / 0,00 | non lancé |
+| Ricci agrégé | 0,07 / 0,00 | 0,02 / 0,00 | non lancé |
+| LSFALO | 0,04 / 0,00 | 0,03 / 0,00 | 0,03 / 0,00 |
+| durée de la piste A | 6 min | 11 min | 47 min |
+
+Sur HSD13, les deux baselines Ricci n'ont pas été lancées : elles auraient demandé
+plus d'une heure supplémentaire sur 2 cœurs, et elles sont nettement derrière sur
+HSD11 et HSD12.
+
+**Lieux de travail (sans vraie réponse) : Q_CM (article) / Q_CM locale**
+
+| méthode | InVS13 | InVS15 |
+|---|---|---|
+| piste A | 0,016 / 0,91 | 0,015 / 0,87 |
+| Louvain événementiel | 0,012 / 0,93 | 0,009 / 0,90 |
+| LSFALO | 0,011 / 0,09 | 0,020 / 0,06 |
+| Ricci agrégé | **0,64** / 0,64 | **0,50** / 0,50 |
+| Ricci snapshots (1 h) | 0,001 / 0,94 | 0,000 / 0,91 |
+
+Ce qu'on peut en dire :
+
+1. **Sur données réelles, Louvain sur le même graphe événementiel est la meilleure
+   méthode** sur les trois lycées (F̃1_LS de 0,30 à 0,37). La piste A arrive
+   deuxième sur HSD11 et HSD13, et seulement à égalité avec les snapshots sur HSD12.
+   C'est l'inverse de Mosaic sans chevauchement.
+2. **Diagnostic commun : la piste A coupe les nuits, pas les classes.** Sur HSD12
+   (`figures/sociopatterns/HSD12_communautes_vxt.png`), elle trouve exactement une
+   communauté par journée, soit 10 communautés pour 7 jours, en réunissant toutes
+   les classes. Les arêtes de persistance des nuits deviennent de loin les plus
+   longues, et la règle de chirurgie par modularité ne coupe qu'elles. Les arêtes
+   d'interaction entre classes (pauses, cantine) ne s'allongent pas assez pour être
+   séparées. Piste à tester : choisir le seuil *à l'intérieur de chaque journée*,
+   ou retirer les arêtes de nuit avant de choisir le seuil.
+3. **LSFALO reste très bas partout** (F̃1_LS ≤ 0,04), ce qui est cohérent avec son
+   propre fichier de résultats HSD11.
+4. **Les deux modularités confirment leurs défauts.** Q_CM (article) place
+   toujours le graphe agrégé en tête (0,50 à 0,68), alors que la vraie réponse
+   obtient 0,02 à 0,06. La variante locale donne plus de 0,85 à toutes les
+   méthodes qui fragmentent, et jusqu'à 0,94 aux snapshots (2 076 communautés sur
+   InVS15). Aucune des deux ne permet de classer les méthodes sur les lieux de
+   travail.
+5. **Le coût de la piste A est le principal obstacle** : 47 min sur HSD13 (2 cœurs),
+   contre 1 s pour Louvain.
+
 ## Accélérations du calcul de la courbure
 
 * **POT** (bibliothèque de transport optimal en C) : utilisée automatiquement si
