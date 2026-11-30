@@ -26,8 +26,15 @@ python reproduire.py --rapide   # tests + exemples jouets + 1 instance Mosaic (~
 python reproduire.py            # campagne complète : 3 scénarios x 5 graines + ablation
 ```
 
-Sorties : `resultats/` (CSV par exécution, tableau `mosaic_resume.md`,
-`ablation.csv`, `parametres.json`) et `figures/` (PNG).
+Sorties :
+* `--rapide` et tout lancement direct des scripts : `sorties/`, **ignoré par git**,
+  pour que les essais n'écrasent jamais les résultats publiés ;
+* campagne complète : `resultats/reproduction/` et `figures/reproduction/` ;
+* résultats publiés : `resultats/campagne5*/` (campagne 5 graines), `resultats/`
+  (campagne 3 graines, ablation), avec les figures correspondantes dans `figures/`.
+
+Pour lancer une campagne à publier, donner les dossiers explicitement :
+`python experiences/mosaic_piste_a.py --graines 0 1 2 3 4 --sortie resultats/<nom> --figures figures/<nom>`.
 
 Utilisation directe :
 

@@ -3,7 +3,10 @@
     python reproduire.py            # tests + exemples jouets + Mosaic (5 graines) + ablation
     python reproduire.py --rapide   # tests + exemples jouets + Mosaic (1 graine, scenario partition)
 
-Sorties : resultats/ (CSV, tableau Markdown, parametres) et figures/ (PNG).
+Sorties :
+  --rapide : sorties/ (ignore par git), pour verifier que tout fonctionne ;
+  complet  : resultats/reproduction/ et figures/reproduction/, a committer si voulu.
+Les resultats publies (resultats/campagne5, ...) ne sont jamais ecrases.
 Compter environ 1 a 3 minutes par instance Mosaic sur un portable.
 """
 
@@ -29,12 +32,14 @@ def main():
     py = sys.executable
     if not args.sans_tests:
         lancer([py, "-m", "pytest", "-q", "tests"])
-    lancer([py, "experiences/exemples_jouets.py"])
     if args.rapide:
+        lancer([py, "experiences/exemples_jouets.py"])
         lancer([py, "experiences/mosaic_piste_a.py", "--scenarios", "partition", "--graines", "0"])
     else:
+        lancer([py, "experiences/exemples_jouets.py", "--figures", "figures/reproduction"])
         lancer([py, "experiences/mosaic_piste_a.py", "--graines", "0", "1", "2", "3", "4",
-                "--segments", "--ablation"])
+                "--segments", "--ablation",
+                "--sortie", "resultats/reproduction", "--figures", "figures/reproduction"])
 
 
 if __name__ == "__main__":

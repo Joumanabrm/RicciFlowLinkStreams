@@ -6,6 +6,9 @@ Pour chaque scenario et chaque graine :
   3. baselines : graphe agrege, snapshots, Louvain sur le meme graphe evenementiel, LSFALO ;
   4. metriques de l'article : F~1_LS, NMI_LS, Q_LS^CM (+ F1 1-1, ARI / NMI si partition).
 
+Par defaut, les sorties vont dans sorties/ (ignore par git). Pour une campagne
+a publier, donner explicitement --sortie resultats/<nom> --figures figures/<nom>.
+
 Exemples :
     python experiences/mosaic_piste_a.py --graines 0 1 2
     python experiences/mosaic_piste_a.py --graines 0 --segments --ablation
@@ -189,8 +192,12 @@ def main():
     ap.add_argument("--segments", action="store_true",
                     help="ajoute la Piste A en representation 'segments' (Delta-transformation, plus lent)")
     ap.add_argument("--ablation", action="store_true", help="etude de sensibilite sur la 1re instance")
-    ap.add_argument("--sortie", default=os.path.join(RACINE, "resultats"))
-    ap.add_argument("--figures", default=os.path.join(RACINE, "figures"))
+    # par defaut : dossier de brouillon ignore par git, pour qu'un essai n'ecrase
+    # jamais les resultats publies dans resultats/ et figures/
+    ap.add_argument("--sortie", default=os.path.join(RACINE, "sorties", "resultats"),
+                    help="dossier des CSV (defaut : sorties/resultats, ignore par git)")
+    ap.add_argument("--figures", default=os.path.join(RACINE, "sorties", "figures"),
+                    help="dossier des figures (defaut : sorties/figures, ignore par git)")
     args = ap.parse_args()
     os.makedirs(args.sortie, exist_ok=True)
     os.makedirs(args.figures, exist_ok=True)

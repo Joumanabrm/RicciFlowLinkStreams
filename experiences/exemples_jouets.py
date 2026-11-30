@@ -1,6 +1,7 @@
 """Petits link streams (donnees/) : figures lisibles de courbure, poids, chirurgie,
 communautes.  Memes reglages que le depot d'origine (p = 0, 100 iterations, regle 3 sigma)."""
 
+import argparse
 import os
 import sys
 
@@ -15,7 +16,7 @@ from ricci_ls.graphe_evenementiel import construire_graphe_evenementiel     # no
 from ricci_ls.linkstream import LinkStream                                  # noqa: E402
 
 
-def main(dossier=os.path.join(RACINE, "figures")):
+def main(dossier=os.path.join(RACINE, "sorties", "figures")):
     os.makedirs(dossier, exist_ok=True)
     for nom in ["exemple_groupes", "exemple_chirurgie"]:
         L = LinkStream().charger(os.path.join(RACINE, "donnees", nom + ".txt"))
@@ -40,4 +41,7 @@ def main(dossier=os.path.join(RACINE, "figures")):
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--figures", default=os.path.join(RACINE, "sorties", "figures"),
+                    help="dossier des figures (defaut : sorties/figures, ignore par git)")
+    main(ap.parse_args().figures)
