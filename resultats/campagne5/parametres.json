@@ -1,0 +1,37 @@
+{
+  "piste_a": {
+    "representation": "cases",
+    "resolution": 3.0,
+    "lam": 0.3333333333333333,
+    "alpha": 0.5,
+    "p": 2,
+    "iterations": 15,
+    "pas": 1.0,
+    "regle": "modularite"
+  },
+  "scenarios": {
+    "partition": {
+      "ot_frac": 0.0,
+      "on_frac": 0.0
+    },
+    "chevauchement": {
+      "ot_frac": 0.2,
+      "on_frac": 0.2
+    },
+    "jitter": {
+      "ot_frac": 0.2,
+      "on_frac": 0.2,
+      "jitter_prob": 0.3
+    }
+  },
+  "graines": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "noeuds": 60,
+  "duree": 60.0,
+  "delta_modularite": 1.0
+}
