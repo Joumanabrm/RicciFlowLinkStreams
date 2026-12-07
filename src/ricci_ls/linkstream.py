@@ -6,6 +6,8 @@ tous les liens a chaque appel (indispensable sur les flots Mosaic de plusieurs
 milliers d'interactions).
 """
 
+import math
+
 from bisect import bisect_left, bisect_right
 
 
@@ -126,6 +128,35 @@ class LinkStream:
             if d == f:
                 f = min(d + delta, b)
             L2.ajouter_lien(u, v, d, f)
+        return L2
+
+    def echantillonner(self, pas):
+        """Inverse approche de delta_transformation : link stream a durees -> instantane.
+
+        Un lien (u, v, d, f) avec d < f devient des contacts instantanes aux instants
+        d, d + pas, d + 2 pas, ... strictement avant f (au moins un contact, en d).
+        Une longue duree devient ainsi plusieurs relations entre les memes noeuds a
+        des moments differents. Les liens deja instantanes sont gardes tels quels.
+
+        L'aller-retour n'est pas exact : on perd l'instant precis a l'interieur
+        d'un pas, et un contact repete dans la meme fenetre de duree n'est vu qu'une
+        fois apres une delta_transformation.
+        """
+        if pas <= 0:
+            raise ValueError("Le pas doit etre > 0")
+        a, b = self.T
+        L2 = LinkStream(a, b)
+        for u in self.V:
+            L2.ajouter_noeud(u)
+        vus = set()
+        for d, f, u, v in self.E:
+            instants = [d] if d == f else \
+                [round(d + i * pas, 10) for i in range(max(1, math.ceil((f - d) / pas - 1e-12)))]
+            for t in instants:
+                cle = (min(str(u), str(v)), max(str(u), str(v)), t)
+                if cle not in vus:          # un meme contact n'est garde qu'une fois
+                    vus.add(cle)
+                    L2.ajouter_lien(u, v, t)
         return L2
 
     def est_instantane(self):
