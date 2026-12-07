@@ -312,6 +312,7 @@ ailleurs sur la graine 4 avec chevauchement).
 | méthode | F̃1 partition | NMI partition | nb | F̃1 chevauchement | NMI chevauchement | nb |
 |---|---|---|---|---|---|---|
 | plafond observable | 0,871 | 0,783 | 10,2 | 0,977 | 0,922 | 9,6 |
+| *réponse triviale (tout en un)* | *0,247* | *0* | *1* | *0,416* | *0* | *1* |
 | piste A | **0,522** ± 0,05 | **0,381** | 24,4 | 0,230 ± 0,04 | 0,059 | 59,0 |
 | piste B | 0,414 ± 0,12 | 0,223 | 5,0 | 0,289 ± 0,09 | 0,065 | 6,4 |
 | Louvain sur le graphe de la piste A | 0,513 | 0,233 | 8,4 | **0,383** | 0,072 | 9,6 |
@@ -368,13 +369,58 @@ de l'écart-type) : la base est confirmée. Le seul effet net est celui de
 l'horizon : k = 10 dégrade sur toutes les graines. Une seule itération de flot
 n'aide pas en moyenne, elle découpe beaucoup trop (environ 20 communautés).
 
-### Pistes (non appliquées, la base validée est conservée)
+### Variantes testées pour corriger le flot
 
-* courbure normalisée par l'échelle de l'horizon plutôt que par la longueur de
-  l'arête ;
-* chirurgie directement sur la courbure à r = 0, ou flot plus court ;
-* τ_h relié à la taille des cases plutôt qu'à l'écart médian ;
-* plus de graines avant de conclure, l'écart-type de B est le double de celui de A.
+Code : options `normalisation` et `coupe` de `piste_b()`, script
+`experiences/piste_b_variantes.py`. Résultats : `resultats/piste_b/piste_b_variantes_*.csv`.
+La base reste la méthode par défaut.
+
+* **normalisée** : courbure (d − W) / max(d, ℓ_h) au lieu de 1 − W/d, ℓ_h étant la
+  longueur d'un pas d'horizon ;
+* **pas 0,3** et **3 itérations** : flot plus doux ou plus court ;
+* **coupe sur la courbure** : pas de flot du tout, on coupe directement les arêtes
+  de courbure la plus négative au départ (seuil choisi par modularité), avec
+  k = 5 (et k = 2 ou 10 en complément).
+
+F̃1_LS moyen (entre parenthèses : durée moyenne par instance) :
+
+| variante | nos instances, partition (5) | instances de Martin (27) | nos instances, chevauchement (5) |
+|---|---|---|---|
+| **base** | 0,414 (119 s) | **0,369** (35 s) | 0,289 |
+| coupe sur la courbure | 0,435 (8 s) | 0,359 (3 s) | 0,318 |
+| coupe sur la courbure, normalisée | **0,458** (9 s) | 0,292 | 0,262 |
+| coupe sur la courbure, k = 10 | 0,396 | 0,333 | 0,410 |
+| coupe sur la courbure, k = 2 | 0,364 | 0,317 | 0,294 |
+| 3 itérations | 0,412 (25 s) | 0,281 | – |
+| pas 0,3 | 0,402 | 0,311 | – |
+| normalisée | 0,348 | 0,286 | – |
+| normalisée, 3 itérations | 0,316 | 0,166 | – |
+| *réponse triviale (tout en un)* | *0,247* | *0,155* | *0,416* |
+
+(instances de Martin : runs 1 à 3 de chaque ϕ)
+
+Ce qu'on en retient :
+
+* **aucune variante ne bat la base de façon nette et générale.** Sur nos
+  instances, les écarts restent dans le bruit d'une graine à l'autre (écart-type
+  entre 0,1 et 0,2) ; sur les instances de Martin, la base reste la meilleure en
+  moyenne ;
+* **couper directement sur la courbure du départ donne le même niveau, 10 à 15
+  fois plus vite.** Sur les instances de Martin, cette coupe est même
+  excellente quand la structure est nette (F̃1 = 0,97 à ϕ = 0,2, 0,67 à ϕ = 0,1),
+  mais elle s'effondre dès ϕ = 0,4 (0,26 contre 0,57 pour la base). Le flot
+  sert donc vraiment quand la structure est bruitée : il lisse la courbure ;
+* la normalisation de la courbure, un flot plus doux ou plus court dégradent
+  presque toujours : le diagnostic « le flot écrase le contraste » est réel,
+  mais ces trois remèdes ne le corrigent pas ;
+* sur nos instances avec chevauchement, **aucune méthode ne dépasse la réponse
+  triviale** (0,416), pas même Louvain (0,383). Les variantes qui s'en approchent
+  (k = 10 : 0,410) le font en rendant une ou deux communautés. Ce scénario, tel
+  qu'il est mesuré par F̃1_LS, ne permet pas de départager les méthodes.
+
+Piste naturelle pour la suite : choisir entre coupe directe et flot selon le
+niveau de bruit (par exemple selon la part d'arêtes de courbure négative au
+départ), puisque chacune gagne dans un régime différent.
 
 ### Grille de l'article : instances Mosaic de Martin
 

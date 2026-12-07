@@ -140,13 +140,18 @@ def _distances(G, noeuds, index, sources):
     return dijkstra(A, directed=False, indices=sources)
 
 
-def calculer_courbures_b(G, mesures, aretes_par_paquet=400):
+def calculer_courbures_b(G, mesures, aretes_par_paquet=400, echelle=None):
     """Courbure de chaque arete avec les mesures temporelles ; d_r = plus courts chemins.
 
     Les aretes sont traitees par paquets (contigus dans l'ordre des etats, donc
     voisins dans le temps) : pour chaque paquet, on calcule en C les distances
     depuis toutes les sources necessaires (supports des mesures de ses extremites).
     La memoire reste bornee meme sur les gros graphes.
+
+    echelle : si donnee, variante "normalisee" : kappa = (d - W) / max(d, echelle).
+    Identique a 1 - W/d pour une arete plus longue que l'echelle, mais une arete
+    courte devant l'horizon n'a plus une courbure enorme juste parce que la
+    mesure regarde loin (voir le diagnostic dans docs/resultats.md).
     """
     noeuds = list(G.nodes)
     index = {x: i for i, x in enumerate(noeuds)}
@@ -165,19 +170,22 @@ def calculer_courbures_b(G, mesures, aretes_par_paquet=400):
             my = [mesures[y][noeuds[i]] for i in sy]
             d_xy = Dm[pos[index[x]], index[y]]
             W = wasserstein(mx, my, couts)
-            G[x][y]["courbure"] = 1 - W / d_xy
+            if echelle is None:
+                G[x][y]["courbure"] = 1 - W / d_xy
+            else:
+                G[x][y]["courbure"] = (d_xy - W) / max(d_xy, echelle)
             G[x][y]["distance"] = d_xy
 
 
 def flot_ricci_b(G, mesures, iterations=15, pas=1.0, tolerance=1e-2,
-                 garder_courbures=False, verbeux=False):
+                 garder_courbures=False, verbeux=False, echelle=None):
     """Meme flot que la piste A (w <- (1 - eta kappa) d, puis normalisation)."""
     total_depart = G.size(weight="weight")
     historique = []
     for r in range(iterations):
         debut = time.perf_counter()
         anciens = {(x, y): d["weight"] for x, y, d in G.edges(data=True)}
-        calculer_courbures_b(G, mesures)
+        calculer_courbures_b(G, mesures, echelle=echelle)
         courbures = ({(x, y): d["courbure"] for x, y, d in G.edges(data=True)}
                      if garder_courbures else None)
         for x, y, d in G.edges(data=True):
@@ -202,11 +210,17 @@ def flot_ricci_b(G, mesures, iterations=15, pas=1.0, tolerance=1e-2,
 def piste_b(L, representation=None, resolution=None, omega=0.5, k=5.0, alpha=0.5,
             iterations=15, pas=1.0, tolerance=1e-2, regle="modularite",
             sigma=None, tau=None, tau_h=None, min_noeuds=2, garder_courbures=False,
-            verbeux=False):
+            verbeux=False, normalisation=None, coupe="poids"):
     """Link stream -> communautes temporelles, avec la mesure de la piste B.
 
     tau_h : horizon impose (sinon k * tau), pour le cas extreme de l'etude de sensibilite.
     Renvoie le meme dictionnaire que piste_a, plus "echelles" (sigma, tau, tau_h).
+
+    Variantes (par defaut : la base validee avec les M2) :
+      normalisation="horizon" : courbure divisee par max(d, longueur d'un pas
+          d'horizon) au lieu de d (voir calculer_courbures_b) ;
+      coupe="courbure" : pas de flot, on coupe directement sur la courbure du
+          depart (longueur de coupe = 1 - kappa), seuil choisi par modularite.
     """
     debut = time.perf_counter()
     G = construire_graphe_evenementiel(L, lam=1.0, resolution=resolution,
@@ -214,8 +228,16 @@ def piste_b(L, representation=None, resolution=None, omega=0.5, k=5.0, alpha=0.5
     ech = echelles(G, k=k, sigma=sigma, tau=tau, tau_h=tau_h)
     appliquer_longueurs(G, omega, ech["sigma"], ech["tau"])
     mesures = mesures_temporelles(G, omega, ech["sigma"], ech["tau"], ech["tau_h"], alpha)
-    historique = flot_ricci_b(G, mesures, iterations=iterations, pas=pas, tolerance=tolerance,
-                              garder_courbures=garder_courbures, verbeux=verbeux)
+    echelle = longueur(1.0, ech["tau_h"], omega, ech["sigma"], ech["tau"]) if normalisation else None
+    if coupe == "courbure":
+        calculer_courbures_b(G, mesures, echelle=echelle)
+        for x, y, d in G.edges(data=True):
+            d["weight"] = 1.0 - d["courbure"]
+        historique = []
+    else:
+        historique = flot_ricci_b(G, mesures, iterations=iterations, pas=pas, tolerance=tolerance,
+                                  garder_courbures=garder_courbures, verbeux=verbeux,
+                                  echelle=echelle)
     seuil = choisir_seuil(G, regle)
     H, coupees = couper(G, seuil)
     return {

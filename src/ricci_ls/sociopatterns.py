@@ -34,8 +34,8 @@ JEUX = {
     "HSD11": ("highschool_2011.csv", "highschool_2011_metadata.txt", True),
     "HSD12": ("highschool_2012.csv", "highschool_2012_metadata.txt", True),
     "HSD13": ("HighSchool2013_proximity_net.csv", "HighSchool2013_metadata.txt", True),
-    "InVS13": ("tij_InVS.dat", "workplace_InVS_metadata.txt", False),
-    "InVS15": ("workplace_InVS15_tij.dat", "workplace_InVS15_metadata.txt", False),
+    "InVS13": ("tij_InVS.dat", "workplace_InVS_metadata.txt", True),
+    "InVS15": ("workplace_InVS15_tij.dat", "workplace_InVS15_metadata.txt", True),
 }
 
 
@@ -142,7 +142,7 @@ def origine_par_defaut(contacts):
 def construire_jeu(nom, dossier, delta=600, exclure=("teacher",)):
     """Renvoie (L, verite, infos) pour un jeu SocioPatterns brut.
 
-    verite = None pour les lieux de travail (pas de verite terrain dans l'article).
+    verite = service x jour pour les lieux de travail (repere, pas de verite dans l article).
     """
     fichier_contacts, fichier_meta, avec_verite = JEUX[nom]
     chemin = os.path.join(dossier, fichier_contacts)
