@@ -40,11 +40,18 @@ COLONNES = ["banc", "instance", "phi", "graine", "methode", "lex", "omega", "nb_
 
 # ------------------------------------------------------------------ appel de LAGO
 
+def sans_doublons(liens):
+    """LAGO refuse deux fois le meme lien au meme instant (A-B et B-A comptent
+    pareil). Apres arrondi des temps au pas, cela arrive : on garde une copie."""
+    return sorted({(min(u, v), max(u, v), t) for u, v, t in liens if u != v},
+                  key=lambda x: (x[2], x[0], x[1]))
+
+
 def lancer_lago(liens, lex="MM", omega=2.0, graine=0):
     """liens : [(u, v, t)] avec t entiers. Renvoie {etiquette: {noeud: [instants]}}."""
     from lago import LinkStream as LagoLS, lago_modules
     ls = LagoLS()
-    ls.add_links(liens)
+    ls.add_links(sans_doublons(liens))
     resultat = lago_modules(ls, lex=lex, omega=omega, refinement="STEM", seed=graine)
     modules = defaultdict(lambda: defaultdict(list))
     # chaque module expose ses noeuds temporels (noeud, instant) dans "members"
