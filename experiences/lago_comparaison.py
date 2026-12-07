@@ -17,7 +17,7 @@ les memes metriques que les autres methodes.
     python experiences/lago_comparaison.py --sonde          # affiche la forme des resultats LAGO
     python experiences/lago_comparaison.py --banc martin --donnees ~/martin/datasets/MOSAIC
     python experiences/lago_comparaison.py --banc nos
-    python experiences/lago_comparaison.py --banc lycees --jeux HSD11 HSD12 HSD13
+    python experiences/lago_comparaison.py --banc lycees --jeux HSD11 HSD12 HSD13 InVS13 InVS15 --omega 15
 """
 
 import argparse
@@ -40,38 +40,18 @@ COLONNES = ["banc", "instance", "phi", "graine", "methode", "lex", "omega", "nb_
 
 # ------------------------------------------------------------------ appel de LAGO
 
-def _appartenances(resultat, t):
-    """{noeud: {etiquettes}} a l'instant t, quelle que soit la forme rendue par LAGO."""
-    brut = resultat.get_nodes_modules_membership_at_time(time=t)
-    sortie = defaultdict(set)
-    if isinstance(brut, dict):
-        for cle, val in brut.items():
-            if isinstance(val, (list, tuple, set, frozenset)):
-                # soit {noeud: [etiquettes]}, soit {etiquette: [noeuds]}
-                for x in val:
-                    sortie[cle].add(x)
-            elif val is not None:
-                sortie[cle].add(val)
-    return sortie
-
-
 def lancer_lago(liens, lex="MM", omega=2.0, graine=0):
     """liens : [(u, v, t)] avec t entiers. Renvoie {etiquette: {noeud: [instants]}}."""
     from lago import LinkStream as LagoLS, lago_modules
     ls = LagoLS()
     ls.add_links(liens)
     resultat = lago_modules(ls, lex=lex, omega=omega, refinement="STEM", seed=graine)
-    instants = sorted({t for _, _, t in liens})
-    noeuds = {u for a, b, _ in liens for u in (a, b)}
     modules = defaultdict(lambda: defaultdict(list))
-    # orientation : {noeud: etiquettes} si les cles sont des noeuds, sinon {etiquette: noeuds}
-    for t in range(instants[0], instants[-1] + 1):
-        app = _appartenances(resultat, t)
-        cles_noeuds = all(k in noeuds for k in app) if app else True
-        for cle, valeurs in app.items():
-            for v in valeurs:
-                noeud, etiquette = (cle, v) if cles_noeuds else (v, cle)
-                modules[etiquette][noeud].append(t)
+    # chaque module expose ses noeuds temporels (noeud, instant) dans "members"
+    # (forme verifiee avec --sonde sur dcd-lago 1.2.1)
+    for m in resultat.iter_modules():
+        for noeud, t in m.members:
+            modules[m.label][noeud].append(t)
     return modules, resultat
 
 
