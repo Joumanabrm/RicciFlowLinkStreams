@@ -1,0 +1,4 @@
+nb_detectees,nb_reference,f1_ls,nmi_ls,f1_1a1,ari,nmi_partition,q_cm,q_cm_locale,jeu,delta,methode,duree_s,graphe_etats,graphe_aretes,graphe_interaction,graphe_persistance,graphe_composantes,echelle_sigma,echelle_tau,echelle_tau_h,echelle_k
+12,12,1.0,1.0,1.0,1.0,1.0,0.0589,0.8643,HSD11,600,verite_terrain,0.0,,,,,,,,,
+80,12,0.2433,0.0855,0.3527,0.5957,0.6345,0.0249,0.8645,HSD11,600,piste_A,461.7,2289,6695,4532,2163,1,,,,
+48,12,0.2063,0.1339,0.353,0.2497,0.2964,0.0495,0.7139,HSD11,600,piste_B,442.5,,,,,,4.0,3600.0,18000.0,5.0

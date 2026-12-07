@@ -279,3 +279,105 @@ nos paramètres Mosaic. LSCPM est maintenant inclus dans `experiences/mosaic_pis
 * brancher LSFALO / LSCPM et reproduire la grille Δ × ϕ de l'article ;
 * accélérer le transport optimal (POT, parallélisation par arête) : c'est
   l'essentiel du temps de calcul.
+
+## Piste B : premiers résultats (non poussé)
+
+### Ce qui change par rapport à la piste A
+
+Mêmes états (cases de 3 unités sur Mosaic), mêmes arêtes, même flot, même
+chirurgie par modularité. Deux choses changent seulement :
+
+* la longueur initiale d'une arête est la distance espace-temps
+  D = ω ln(1 + d_S/σ) + (1 − ω) ln(1 + |t′ − t|/τ) ;
+* la mesure d'un nœud (u, t) n'est plus uniforme sur ses voisins. Elle garde α
+  sur lui-même et répartit le reste sur les contacts directs de u dans
+  [t, t + τ_h], avec un poids e^(−D).
+
+Paramètres retenus avec les M2 : ω = 0,5, α = 0,5, σ = diamètre du graphe
+agrégé, τ = écart médian entre deux états successifs d'une même personne,
+τ_h = 5τ. Les mesures sont calculées une fois et ne bougent plus pendant le flot.
+
+Code : `src/ricci_ls/piste_b.py`, tests `tests/test_piste_b.py` (horizon respecté,
+masses qui somment à 1, retour à l'ORC statique sur le club de karaté,
+invariance par translation et changement d'échelle du temps). Expérience :
+`experiences/piste_b_mosaic.py`, sorties dans `resultats/piste_b/` et
+`figures/piste_b/`.
+
+### Mosaic, 3 graines (mêmes paramètres que la campagne piste A)
+
+| scénario | méthode | F̃1_LS | NMI_LS | ARI | Q_CM | nb communautés |
+|---|---|---|---|---|---|---|
+| partition | piste A | 0,519 ± 0,072 | 0,358 ± 0,092 | 0,660 ± 0,030 | 0,060 | 21,7 |
+| partition | piste B | 0,458 ± 0,140 | 0,302 ± 0,214 | 0,516 ± 0,244 | 0,309 | 4,3 |
+| chevauchement | piste A | 0,243 ± 0,048 | 0,076 ± 0,016 | – | 0,003 | 56,0 |
+| chevauchement | piste B | 0,292 ± 0,120 | 0,055 ± 0,018 | – | 0,083 | 5,3 |
+
+Par graine, en partition : B est meilleure sur la graine 1 (0,62 contre 0,48),
+moins bonne sur les graines 0 et 2. En chevauchement, la moyenne de B est tirée
+par la graine 1 où B ne rend qu'**une seule** communauté (F̃1 = 0,43, mais
+NMI = 0,04) : ce chiffre ne doit pas être lu comme un succès.
+
+Lecture rapide : la piste A découpe trop (20 à 70 morceaux), la piste B pas
+assez (3 à 11). La modularité Q_CM de B est bien plus haute, ce qui est logique
+avec de gros blocs, mais ne correspond pas forcément à la vérité terrain.
+
+### Diagnostic : l'hypothèse tient au départ, le flot l'efface
+
+Courbure médiane à r = 0 (graine 0, partition) :
+
+| type d'arête | piste A | piste B |
+|---|---|---|
+| persistance interne | −0,17 | **+0,10** |
+| persistance frontière | −0,26 | −0,14 |
+| interaction interne | −0,10 | −0,27 |
+| interaction pont | −0,40 | **−1,02** |
+
+Au départ, B fait ce qui était attendu : la continuité d'une personne dans son
+groupe devient positive et les ponts beaucoup plus négatifs. Mais après 15
+itérations, le rapport poids pont / poids interne vaut environ 2,6 pour B contre
+environ 15 pour A (figure `pisteB_partition_poids.png`). Le contraste se tasse
+et la coupure fusionne des groupes successifs : sur la figure V×T, le groupe du
+bas forme un seul bloc de t = 15 à t = 45, alors que la vérité en a trois.
+
+Explication probable : la mesure regarde loin (5τ) alors que les arêtes sont
+courtes. Le coût de transport est grand devant la longueur de l'arête, donc
+κ = 1 − W/d prend des valeurs très négatives presque partout, et le flot raccourcit
+ou allonge tout dans le même sens.
+
+### Ablation (scénario partition, 5 graines)
+
+| variante | F̃1_LS moyen | écart-type | NMI_LS | nb communautés |
+|---|---|---|---|---|
+| ω = 0,7 | 0,426 | 0,163 | 0,221 | 4,8 |
+| **base (ω = 0,5, k = 5)** | 0,414 | 0,117 | 0,223 | 5,0 |
+| ω = 0,3 | 0,411 | 0,151 | 0,191 | 4,2 |
+| ω = 0,1 | 0,397 | 0,156 | 0,181 | 4,4 |
+| ω = 0,9 | 0,387 | 0,063 | 0,215 | 6,4 |
+| k = 2 (τ_h = 2τ) | 0,385 | 0,143 | 0,252 | 8,6 |
+| 1 seule itération | 0,365 | 0,111 | 0,191 | 19,6 |
+| k = 10 | 0,291 | 0,018 | 0,092 | 5,6 |
+
+Sur la graine 0 seule, ω = 0,7 semblait nettement meilleur (0,61 contre 0,39).
+Sur 5 graines, l'écart avec la base disparaît (0,43 contre 0,41, bien en dessous
+de l'écart-type) : la base est confirmée. Le seul effet net est celui de
+l'horizon : k = 10 dégrade sur toutes les graines. Une seule itération de flot
+n'aide pas en moyenne, elle découpe beaucoup trop (environ 20 communautés).
+
+### Pistes (non appliquées, la base validée est conservée)
+
+* courbure normalisée par l'échelle de l'horizon plutôt que par la longueur de
+  l'arête ;
+* chirurgie directement sur la courbure à r = 0, ou flot plus court ;
+* τ_h relié à la taille des cases plutôt qu'à l'écart médian ;
+* plus de graines avant de conclure, l'écart-type de B est le double de celui de A.
+
+### HSD11 (Δ = 600 s, cases d'une heure)
+
+| méthode | F̃1_LS | NMI_LS | Q_CM | Q_CM locale | nb |
+|---|---|---|---|---|---|
+| vérité terrain | 1 | 1 | 0,059 | 0,864 | 12 |
+| piste A | 0,243 | 0,086 | 0,025 | 0,865 | 80 |
+| piste B | 0,206 | 0,134 | 0,050 | 0,714 | 48 |
+
+Sur données réelles, B découpe moins que A, a une meilleure NMI mais un F̃1 un
+peu plus bas. Aucune des deux ne s'approche des 12 communautés classe × jour.

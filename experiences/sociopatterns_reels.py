@@ -9,7 +9,7 @@ Construction du link stream et de la verite terrain : ricci_ls.sociopatterns
     python experiences/sociopatterns_reels.py --jeux HSD13 --methodes ricci_agrege ricci_snapshots
 """
 
-METHODES = ["piste_A", "louvain_evenementiel", "lsfalo", "lscpm", "ricci_agrege", "ricci_snapshots"]
+METHODES = ["piste_A", "piste_B", "louvain_evenementiel", "lsfalo", "lscpm", "ricci_agrege", "ricci_snapshots"]
 
 import argparse
 import os
@@ -28,6 +28,7 @@ from ricci_ls.lsfalo import lsfalo                                              
 from ricci_ls.lscpm import lscpm_meilleur_k                                             # noqa: E402
 from ricci_ls.metriques import evaluer, modularite_ls_cm                                # noqa: E402
 from ricci_ls.pipeline import piste_a                                                   # noqa: E402
+from ricci_ls.piste_b import piste_b                                                    # noqa: E402
 from ricci_ls.sociopatterns import JEUX, construire_jeu                                 # noqa: E402
 
 
@@ -62,6 +63,14 @@ def un_jeu(nom, args, lignes):
         montrer.append((f"Piste A (delta = {int(d)} s)",
                         noter("piste_A", r["communautes"], time.perf_counter() - t,
                               {f"graphe_{k}": v for k, v in resume(r["graphe"]).items()})))
+    if "piste_B" in args.methodes:
+        # base validee : memes etats que la piste A, omega = 0,5, tau_h = 5 tau
+        t = time.perf_counter()
+        rb = piste_b(L, representation="cases", resolution=d, omega=0.5, k=5.0,
+                     iterations=args.iterations)
+        montrer.append((f"Piste B (delta = {int(d)} s)",
+                        noter("piste_B", rb["communautes"], time.perf_counter() - t,
+                              {f"echelle_{k}": round(v, 2) for k, v in rb["echelles"].items()})))
     if "louvain_evenementiel" in args.methodes:
         t = time.perf_counter()
         montrer.append(("Louvain evenementiel",

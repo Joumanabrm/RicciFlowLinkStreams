@@ -1,0 +1,40 @@
+{
+  "piste_B": {
+    "representation": "cases",
+    "resolution": 3.0,
+    "omega": 0.5,
+    "k": 5.0,
+    "alpha": 0.5,
+    "iterations": 15,
+    "pas": 1.0,
+    "regle": "modularite"
+  },
+  "diagnostic_graine0": {
+    "partition": {
+      "courbure_r0_A": {
+        "interaction interne": -0.10000000000000009,
+        "interaction pont": -0.3964285714285717,
+        "persistance frontiere": -0.2631573076521354,
+        "persistance interne": -0.1666666666666663
+      },
+      "courbure_r0_B": {
+        "interaction interne": -0.2659106101203399,
+        "interaction pont": -1.0241747343819474,
+        "persistance frontiere": -0.1387147868631291,
+        "persistance interne": 0.10355266920884476
+      },
+      "poids_final_A": {
+        "interaction interne": 0.24146957363128096,
+        "interaction pont": 3.644327957522745,
+        "persistance frontiere": 3.164517338163855,
+        "persistance interne": 0.3685453258872632
+      },
+      "poids_final_B": {
+        "interaction interne": 0.12332308498903119,
+        "interaction pont": 0.3083179849288634,
+        "persistance frontiere": 0.168688526451558,
+        "persistance interne": 0.0823507082043122
+      }
+    }
+  }
+}
