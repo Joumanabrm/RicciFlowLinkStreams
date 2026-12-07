@@ -32,7 +32,7 @@ Cette campagne a été lancée avant l'ajout de LSFALO, qui est traité à part 
 1. **Sans chevauchement, la piste A est la meilleure des méthodes testées.**
    Sur 5 graines, elle a la meilleure NMI_LS (0,38 ± 0,07), soit 1,6 fois celle de
    Louvain sur le même graphe (0,23) et plus du double des deux baselines Ricci
-   classiques (agrégé 0,10 ; snapshots 0,17). Elle bat Louvain en NMI_LS sur 4
+   classiques (agrégé 0,10 ; snapshots 0,17). Elle obtient une meilleure NMI_LS que Louvain sur 4
    graines sur 5 et en F̃1_LS sur 3 sur 5 (moyennes 0,52 contre 0,51 : égalité).
    L'écart avec le plafond observable reste grand (0,38 contre 0,78). Avec 3
    graines, Louvain semblait meilleur en F̃1_LS (0,56) : les graines 2 à 4 lui sont
@@ -323,7 +323,7 @@ ailleurs sur la graine 4 avec chevauchement).
 | LSCPM (k choisi par Q) | 0,058 | 0,001 | 121,8 | 0,168 | 0,062 | 87,0 |
 
 En partition, la piste A reste la meilleure et la piste B se situe au niveau des
-snapshots. En chevauchement, B passe devant A mais reste derrière Louvain.
+snapshots. En chevauchement, B obtient un meilleur score que A, mais inférieur à celui de Louvain.
 LSFALO et LSCPM sont très faibles en partition : ils trouvent beaucoup de
 petites cliques sur ces instances denses et courtes.
 
@@ -341,7 +341,7 @@ Courbure médiane à r = 0 (graine 0, partition) :
 Au départ, B fait ce qui était attendu : la continuité d'une personne dans son
 groupe devient positive et les ponts beaucoup plus négatifs. Mais après 15
 itérations, le rapport poids pont / poids interne vaut environ 2,6 pour B contre
-environ 15 pour A (figure `pisteB_partition_poids.png`). Le contraste se tasse
+environ 15 pour A (figure `pisteB_partition_poids.png`). Le contraste diminue
 et la coupure fusionne des groupes successifs : sur la figure V×T, le groupe du
 bas forme un seul bloc de t = 15 à t = 45, alors que la vérité en a trois.
 
@@ -401,17 +401,17 @@ F̃1_LS moyen (entre parenthèses : durée moyenne par instance) :
 
 Ce qu'on en retient :
 
-* **aucune variante ne bat la base de façon nette et générale.** Sur nos
+* **aucune variante n'est supérieure à la base de façon nette et générale.** Sur nos
   instances, les écarts restent dans le bruit d'une graine à l'autre (écart-type
   entre 0,1 et 0,2) ; sur les instances de Martin, la base reste la meilleure en
   moyenne ;
 * **couper directement sur la courbure du départ donne le même niveau, 10 à 15
   fois plus vite.** Sur les instances de Martin, cette coupe est même
   excellente quand la structure est nette (F̃1 = 0,97 à ϕ = 0,2, 0,67 à ϕ = 0,1),
-  mais elle s'effondre dès ϕ = 0,4 (0,26 contre 0,57 pour la base). Le flot
+  mais ses performances chutent nettement dès ϕ = 0,4 (0,26 contre 0,57 pour la base). Le flot
   sert donc vraiment quand la structure est bruitée : il lisse la courbure ;
 * la normalisation de la courbure, un flot plus doux ou plus court dégradent
-  presque toujours : le diagnostic « le flot écrase le contraste » est réel,
+  presque toujours : le diagnostic d'une réduction du contraste par le flot est confirmé,
   mais ces trois remèdes ne le corrigent pas ;
 * sur nos instances avec chevauchement, **aucune méthode ne dépasse la réponse
   triviale** (0,416), pas même Louvain (0,383). Les variantes qui s'en approchent
@@ -420,7 +420,7 @@ Ce qu'on en retient :
 
 ### Choix automatique entre coupe directe et flot (`coupe="auto"`)
 
-Puisque chacune gagne dans un régime différent, la courbure du départ sert
+Puisque chacune est supérieure dans un régime différent, la courbure du départ sert
 d'indicateur : **si sa moyenne dépasse −0,545, coupe directe ; sinon, flot
 complet.** Le seuil a été fixé sur les runs 1 à 3 des instances de Martin, puis
 vérifié sur des instances qui n'ont pas servi à le choisir. Script :
@@ -533,7 +533,7 @@ sur ce banc une fois son lissage réglé) :
   son score ne vient donc pas seulement du fait de rendre peu de communautés ;
 * la piste A découpe beaucoup trop (15 à 37 communautés pour 1 ou 2 vraies) et
   tombe sous la réponse triviale dès ϕ = 0,3 ;
-* au-delà de ϕ = 0,7, plus aucune méthode ne bat la réponse triviale : la
+* au-delà de ϕ = 0,7, aucune méthode n'obtient un meilleur score que la réponse triviale : la
   structure est noyée dans les liens externes ;
 * la NMI_LS reste très basse pour toutes les méthodes (moins de 0,16 en
   moyenne, souvent proche de 0). Avec une seule vraie communauté par instance,
@@ -565,8 +565,8 @@ peu plus bas. Aucune des deux ne s'approche des 12 communautés classe × jour.
 | HSD13 | piste A | **0,225** | **0,041** | 0,015 | 256 (45) | 100 min |
 | HSD13 | piste B | 0,126 | 0,014 | 0,033 | 24 (45) | 51 min |
 
-Sur les lycées, aucune des deux pistes ne se détache : chacune gagne sur un jeu
-et perd sur un autre, et toutes restent loin de la vérité classe × jour. Le
+Sur les lycées, aucune des deux pistes ne se détache : chacune obtient le meilleur score sur certains jeux
+et non sur d'autres, et toutes restent loin de la vérité classe × jour. Le
 nombre de communautés trouvées varie beaucoup d'un jeu à l'autre pour les deux
 méthodes, ce qui montre que la coupe par modularité est instable sur ces données.
 
@@ -594,7 +594,7 @@ ici : LSCPM obtient 0,65 même quand il ne trouve aucune communauté, parce que 
 mesures sont dominées par les états non affectés.
 
 Lecture : comme sur les lycées, toutes les méthodes restent loin du repère. La
-piste B passe devant la piste A, mais Louvain reste le meilleur. Le service est
+piste B obtient un meilleur score que la piste A, et Louvain reste le meilleur. Le service est
 sans doute un repère moins fidèle que la classe : des collègues de services
 différents se croisent beaucoup.
 
@@ -667,14 +667,14 @@ Lecture, qui **corrige la conclusion précédente** :
   0,62 en moyenne avec ω ≥ 10 (résultat stable de 10 à 200), contre 0,38 pour la
   piste B (0,43 avec `coupe="auto"`). Il retrouve presque parfaitement les
   communautés jusqu'à ϕ = 0,4 (0,88 à 0,94) et reste devant à tous les ϕ ;
-* sur nos instances, LAGO bien réglé passe aussi devant : 0,55 en partition
+* sur nos instances, LAGO bien réglé obtient aussi le meilleur score : 0,55 en partition
   (piste A 0,52) et 0,46 avec chevauchement, seule méthode au-dessus de la
   réponse triviale (0,42) ;
 * sur données réelles, LAGO avec ω = 3 obtient 0,26 en moyenne, au niveau de
   Louvain (0,28) ; les pistes A et B restent derrière (0,16 et 0,15) ;
 * sur le banc de l'article, la piste B reste nettement devant la piste A,
-  Louvain et LSCPM : la courbure espace-temps améliore bien la piste A, mais ne
-  rattrape pas la méthode publiée de référence.
+  Louvain et LSCPM : la courbure espace-temps améliore bien la piste A, sans atteindre
+  le niveau de la méthode publiée de référence.
 
 Équité du réglage : ω a été choisi parmi quatre valeurs en regardant la vérité
 terrain, ce qui avantage un peu LAGO. Sur les instances de Martin, le résultat
@@ -702,7 +702,7 @@ viennent de `resultats/sociopatterns/`, `resultats/piste_b/hsd1*_piste_A_B.csv`,
 
 Lecture : sur données réelles, Louvain appliqué au graphe espace-temps de la
 piste A est le meilleur en moyenne (0,28), suivi de près par LAGO avec ω = 3
-(0,26), qui gagne sur InVS15 ; LAGO avec ω = 15 est le meilleur sur HSD13. Les pistes
+(0,26), meilleur sur InVS15 ; LAGO avec ω = 15 est le meilleur sur HSD13. Les pistes
 A et B sont au même niveau entre elles, devant LSFALO et LSCPM mais derrière
 Louvain et LAGO. Sur ces données, l'apport de la courbure de Ricci n'apparaît pas :
 le graphe espace-temps construit pour la piste A est en revanche une bonne base,

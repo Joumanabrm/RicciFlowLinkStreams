@@ -177,8 +177,8 @@ défaut ω = 2, il n'obtient que 0,19 sur les instances de l'article).
 * LAGO (Brabant et al. 2025), une fois son lissage réglé, est la meilleure méthode
   sur les bancs synthétiques, et la seule au-dessus de la réponse triviale avec
   chevauchement.
-* Sur le banc de l'article, la piste B est deuxième, deux fois devant la piste A,
-  Louvain et LSCPM : la géométrie espace-temps améliore nettement la piste A. La
+* Sur le banc de l'article, la piste B est deuxième, avec un score environ double de celui de la piste A,
+  de Louvain et de LSCPM : la géométrie espace-temps améliore nettement la piste A. La
   coupe directe sur la courbure de départ donne le même niveau 10 à 15 fois plus
   vite ; le choix automatique entre coupe directe et flot monte à 0,43, mais ne se
   transpose pas aux données réelles.
@@ -191,7 +191,7 @@ défaut ω = 2, il n'obtient que 0,19 sur les instances de l'article).
 * la coupe produit toujours une partition : une personne ne peut pas être dans
   deux communautés au même moment ;
 * la piste B ne généralise pas encore aux données réelles ;
-* le flot de la piste B écrase le contraste que la courbure crée au départ ; le
+* le flot de la piste B réduit le contraste que la courbure crée au départ ; le
   choix entre coupe directe et flot selon le bruit est prometteur, mais son seuil
   est à recalibrer selon le type de données ;
 * NMI_LS est très basse sur la plupart des bancs (une ou deux vraies communautés
