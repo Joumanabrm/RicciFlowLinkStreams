@@ -548,3 +548,30 @@ et perd sur un autre, et toutes restent loin de la vérité classe × jour. Le
 nombre de communautés trouvées varie beaucoup d'un jeu à l'autre pour les deux
 méthodes, ce qui montre que la coupe par modularité est instable sur ces données.
 
+
+### Lieux de travail InVS13 et InVS15 (repère service × jour)
+
+L'article n'a pas de vérité terrain pour ces deux jeux. Le service de chaque
+personne (métadonnées SocioPatterns) sert ici de repère, comme la classe pour les
+lycées : InVS13 = 5 services × 10 jours = 50 communautés, InVS15 = 12 × 10 = 120.
+
+| méthode | F̃1_LS InVS13 | nb | F̃1_LS InVS15 | nb |
+|---|---|---|---|---|
+| Louvain sur le graphe de la piste A | **0,201** | 33 | **0,175** | 29 |
+| Ricci par snapshots (1 h) | 0,129 | 877 | 0,132 | 2076 |
+| piste B | 0,127 | 91 | 0,125 | 170 |
+| piste A | 0,098 | 20 | 0,102 | 15 |
+| LSFALO | 0,046 | 86 | 0,027 | 90 |
+| LSCPM (k choisi par Q) | 0,021 | 7 | 0,013 | 40 |
+| Ricci sur le graphe agrégé | 0,009 | 4 | 0,008 | 3 |
+
+NMI_LS vaut 0 pour toutes les méthodes : cette version de la NMI (celle de
+l'article, validée plus haut) est ramenée à 0 quand les communautés trouvées sont
+très éloignées du repère. Les NMI et ARI « partition » ne sont pas utilisables
+ici : LSCPM obtient 0,65 même quand il ne trouve aucune communauté, parce que ces
+mesures sont dominées par les états non affectés.
+
+Lecture : comme sur les lycées, toutes les méthodes restent loin du repère. La
+piste B passe devant la piste A, mais Louvain reste le meilleur. Le service est
+sans doute un repère moins fidèle que la classe : des collègues de services
+différents se croisent beaucoup.
