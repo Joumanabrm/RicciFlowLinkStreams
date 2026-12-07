@@ -303,23 +303,28 @@ invariance par translation et changement d'échelle du temps). Expérience :
 `experiences/piste_b_mosaic.py`, sorties dans `resultats/piste_b/` et
 `figures/piste_b/`.
 
-### Mosaic, 3 graines (mêmes paramètres que la campagne piste A)
+### Nos instances Mosaic, 5 graines, toutes les méthodes
 
-| scénario | méthode | F̃1_LS | NMI_LS | ARI | Q_CM | nb communautés |
+60 nœuds, durée 60, mêmes instances que la campagne piste A. LSFALO et LSCPM ont
+été lancés sur le serveur du labo (LSFALO dépassait la mémoire disponible
+ailleurs sur la graine 4 avec chevauchement).
+
+| méthode | F̃1 partition | NMI partition | nb | F̃1 chevauchement | NMI chevauchement | nb |
 |---|---|---|---|---|---|---|
-| partition | piste A | 0,519 ± 0,072 | 0,358 ± 0,092 | 0,660 ± 0,030 | 0,060 | 21,7 |
-| partition | piste B | 0,458 ± 0,140 | 0,302 ± 0,214 | 0,516 ± 0,244 | 0,309 | 4,3 |
-| chevauchement | piste A | 0,243 ± 0,048 | 0,076 ± 0,016 | – | 0,003 | 56,0 |
-| chevauchement | piste B | 0,292 ± 0,120 | 0,055 ± 0,018 | – | 0,083 | 5,3 |
+| plafond observable | 0,871 | 0,783 | 10,2 | 0,977 | 0,922 | 9,6 |
+| piste A | **0,522** ± 0,05 | **0,381** | 24,4 | 0,230 ± 0,04 | 0,059 | 59,0 |
+| piste B | 0,414 ± 0,12 | 0,223 | 5,0 | 0,289 ± 0,09 | 0,065 | 6,4 |
+| Louvain sur le graphe de la piste A | 0,513 | 0,233 | 8,4 | **0,383** | 0,072 | 9,6 |
+| Ricci sur le graphe agrégé | 0,329 | 0,102 | 4,8 | 0,302 | 0,040 | 3,6 |
+| Ricci par snapshots (10) | 0,415 | 0,173 | 31,4 | 0,292 | **0,117** | 28,0 |
+| LSFALO (couche choisie par Q) | 0,051 | 0,000 | 50,0 | 0,206 | 0,052 | 10,0 |
+| LSFALO (meilleure couche, oracle) | 0,074 | 0,001 | 132,4 | 0,230 | 0,079 | 37,0 |
+| LSCPM (k choisi par Q) | 0,058 | 0,001 | 121,8 | 0,168 | 0,062 | 87,0 |
 
-Par graine, en partition : B est meilleure sur la graine 1 (0,62 contre 0,48),
-moins bonne sur les graines 0 et 2. En chevauchement, la moyenne de B est tirée
-par la graine 1 où B ne rend qu'**une seule** communauté (F̃1 = 0,43, mais
-NMI = 0,04) : ce chiffre ne doit pas être lu comme un succès.
-
-Lecture rapide : la piste A découpe trop (20 à 70 morceaux), la piste B pas
-assez (3 à 11). La modularité Q_CM de B est bien plus haute, ce qui est logique
-avec de gros blocs, mais ne correspond pas forcément à la vérité terrain.
+En partition, la piste A reste la meilleure et la piste B se situe au niveau des
+snapshots. En chevauchement, B passe devant A mais reste derrière Louvain.
+LSFALO et LSCPM sont très faibles en partition : ils trouvent beaucoup de
+petites cliques sur ces instances denses et courtes.
 
 ### Diagnostic : l'hypothèse tient au départ, le flot l'efface
 
@@ -371,6 +376,59 @@ n'aide pas en moyenne, elle découpe beaucoup trop (environ 20 communautés).
 * τ_h relié à la taille des cases plutôt qu'à l'écart médian ;
 * plus de graines avant de conclure, l'écart-type de B est le double de celui de A.
 
+### Grille de l'article : instances Mosaic de Martin
+
+Martin a fourni les instances de l'article : ϕ = 0,1 à 0,9, 10 runs chacun,
+100 nœuds, T = [0, 1000], une à trois vraies communautés par instance (les nœuds
+et le temps sont coupés en deux moitiés qui se recouvrent légèrement, chaque run
+active une partie des quatre blocs). Le Δ du nom de ses fichiers est à
+multiplier par 100 : recalculer sa version « Delta_0.5 » à partir des contacts
+bruts avec Δ = 50 redonne exactement son fichier.
+
+Les pistes A et B tournent sur le flot instantané avec des cases de 50 (T/20,
+même rapport que sur nos instances). LSCPM n'est pas relancé : ses résultats
+(k = 3 à 7, Δ = 0,1 à 2,1) sont lus dans les fichiers de Martin, k est choisi par
+la modularité, et un fichier vide compte comme un score nul. Le tableau donne
+LSCPM à Δ = 2,1, son meilleur Δ en moyenne. Une réponse triviale (une seule
+communauté avec tous les nœuds sur toute la période) sert de repère.
+
+Code : `src/ricci_ls/mosaic_martin.py`, `experiences/mosaic_martin.py`.
+Résultats : `resultats/piste_b/mosaic_martin.csv`,
+`resultats/piste_b/mosaic_martin_trivial.csv`. Figure :
+`figures/piste_b/mosaic_martin_phi.png`.
+
+| ϕ | piste A | piste B | LSCPM | tout en un | nb A | nb B | nb vérité |
+|---|---|---|---|---|---|---|---|
+| 0,1 | 0,316 | 0,567 | **0,607** | 0,085 | 25,1 | 4,7 | 1,5 |
+| 0,2 | 0,326 | **0,651** | 0,567 | 0,106 | 28,7 | 2,1 | 1,1 |
+| 0,3 | 0,120 | **0,608** | 0,346 | 0,128 | 36,9 | 1,7 | 1,0 |
+| 0,4 | 0,134 | **0,527** | 0,117 | 0,141 | 31,7 | 2,8 | 1,2 |
+| 0,5 | 0,100 | **0,326** | 0,044 | 0,157 | 31,3 | 5,8 | 1,4 |
+| 0,6 | 0,092 | **0,275** | 0,026 | 0,166 | 33,6 | 9,4 | 1,7 |
+| 0,7 | 0,089 | 0,194 | 0,015 | **0,192** | 26,7 | 10,5 | 1,7 |
+| 0,8 | 0,075 | 0,154 | 0,008 | **0,237** | 19,0 | 9,4 | 1,3 |
+| 0,9 | 0,091 | 0,106 | 0,005 | **0,227** | 14,8 | 11,5 | 1,4 |
+| moyenne | 0,149 | **0,379** | 0,193 | 0,160 | | | |
+
+(valeurs : F̃1_LS moyen sur les 10 runs)
+
+Lecture :
+
+* sur ces instances, la piste B est nettement devant la piste A et devant LSCPM
+  dès ϕ = 0,2. Elle reste bien au-dessus de la réponse triviale jusqu'à ϕ = 0,6 :
+  son score ne vient donc pas seulement du fait de rendre peu de communautés ;
+* la piste A découpe beaucoup trop (15 à 37 communautés pour 1 ou 2 vraies) et
+  tombe sous la réponse triviale dès ϕ = 0,3 ;
+* au-delà de ϕ = 0,7, plus aucune méthode ne bat la réponse triviale : la
+  structure est noyée dans les liens externes ;
+* la NMI_LS reste très basse pour toutes les méthodes (moins de 0,16 en
+  moyenne, souvent proche de 0). Avec une seule vraie communauté par instance,
+  cette mesure est peu informative ; F̃1_LS est la plus parlante ici.
+
+Les instances de Martin sont très différentes des nôtres (plus longues, plus
+creuses, beaucoup moins de communautés), ce qui explique que le classement A/B
+s'inverse par rapport à nos instances en partition.
+
 ### HSD11 (Δ = 600 s, cases d'une heure)
 
 | méthode | F̃1_LS | NMI_LS | Q_CM | Q_CM locale | nb |
@@ -381,3 +439,20 @@ n'aide pas en moyenne, elle découpe beaucoup trop (environ 20 communautés).
 
 Sur données réelles, B découpe moins que A, a une meilleure NMI mais un F̃1 un
 peu plus bas. Aucune des deux ne s'approche des 12 communautés classe × jour.
+
+### HSD12 et HSD13 (serveur du labo)
+
+| jeu | méthode | F̃1_LS | NMI_LS | Q_CM | nb (vérité) | durée |
+|---|---|---|---|---|---|---|
+| HSD11 | piste A | **0,243** | 0,086 | 0,025 | 80 (12) | – |
+| HSD11 | piste B | 0,206 | **0,134** | 0,050 | 48 (12) | – |
+| HSD12 | piste A | 0,120 | 0,000 | 0,024 | 10 (35) | 17 min |
+| HSD12 | piste B | **0,161** | **0,013** | 0,019 | 109 (35) | 12 min |
+| HSD13 | piste A | **0,225** | **0,041** | 0,015 | 256 (45) | 100 min |
+| HSD13 | piste B | 0,126 | 0,014 | 0,033 | 24 (45) | 51 min |
+
+Sur les lycées, aucune des deux pistes ne se détache : chacune gagne sur un jeu
+et perd sur un autre, et toutes restent loin de la vérité classe × jour. Le
+nombre de communautés trouvées varie beaucoup d'un jeu à l'autre pour les deux
+méthodes, ce qui montre que la coupe par modularité est instable sur ces données.
+

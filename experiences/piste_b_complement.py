@@ -49,10 +49,17 @@ def deja_fait(chemin, cles):
         return {tuple(str(l[c]) for c in cles) for l in csv.DictReader(f)}
 
 
+COLONNES = ["nb_detectees", "nb_reference", "f1_ls", "nmi_ls", "f1_1a1", "ari", "nmi_partition",
+            "q_cm", "q_cm_locale", "scenario", "graine", "methode", "duree_s",
+            "lscpm_k", "parametre", "valeur"]
+
+
 def ajouter(chemin, ligne):
+    # colonnes fixes : toutes les lignes ont le meme en-tete, meme celles de LSCPM
+    # qui ajoutent lscpm_k (avant, l'en-tete venait de la premiere ligne ecrite)
     neuf = not os.path.exists(chemin)
     with open(chemin, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(ligne))
+        w = csv.DictWriter(f, fieldnames=COLONNES, extrasaction="ignore")
         if neuf:
             w.writeheader()
         w.writerow(ligne)

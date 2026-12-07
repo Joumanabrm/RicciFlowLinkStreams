@@ -72,6 +72,10 @@ def lscpm_martin(dossier, nom, L, V, deltas):
                 continue
             res.append((k, evaluer(comms, V, LD)))
         if not res:
+            # fichiers vides : LSCPM n'a rien trouve, on compte un score nul
+            vide = {"nb_detectees": 0, "f1_ls": 0.0, "nmi_ls": 0.0, "f1_1a1": 0.0}
+            for regle in ("lscpm", "lscpm_oracle"):
+                lignes.append({**vide, "methode": regle, "delta": d, "k": None})
             continue
         for regle, cle in (("lscpm", "q_cm"), ("lscpm_oracle", "f1_ls")):
             k, r = max(res, key=lambda x: x[1][cle])
@@ -85,7 +89,8 @@ def main():
     ap.add_argument("--runs", nargs="+", type=int, default=list(range(1, 11)))
     ap.add_argument("--phis", nargs="+", default=[f"0p{i}" for i in range(1, 10)])
     ap.add_argument("--methodes", nargs="+", default=["piste_A", "piste_B", "lscpm"])
-    ap.add_argument("--deltas", nargs="+", default=["0.5", "1.1", "2.1", "3.1", "4.9"])
+    ap.add_argument("--deltas", nargs="+",
+                    default=[f"{0.1 + 0.2 * i:.1f}" for i in range(11)])   # 0,1 a 2,1 : ce que contiennent les fichiers
     ap.add_argument("--sortie", default=os.path.join(RACINE, "sorties", "resultats"))
     args = ap.parse_args()
     os.makedirs(args.sortie, exist_ok=True)
