@@ -162,26 +162,29 @@ article.
 
 F̃1_LS moyen :
 
-| banc | piste A | piste B | Louvain | LAGO | LSCPM | tout en un* |
+| banc | piste A | piste B | Louvain | LAGO (ω réglé) | LSCPM | tout en un* |
 |---|---|---|---|---|---|---|
-| instances de l'article (90) | 0,15 | **0,38** | 0,18 | 0,19 | 0,19 | 0,16 |
-| nos instances, partition (5) | **0,52** | 0,41 | 0,51 | 0,44 | 0,06 | 0,25 |
-| nos instances, chevauchement (5) | 0,23 | 0,29 | 0,38 | 0,20 | 0,17 | **0,42** |
-| données réelles (5 jeux) | 0,16 | 0,15 | **0,28** | 0,20 | 0,02 | – |
+| instances de l'article (90) | 0,15 | 0,38 | 0,18 | **0,62** | 0,19 | 0,16 |
+| nos instances, partition (5) | 0,52 | 0,41 | 0,51 | **0,55** | 0,06 | 0,25 |
+| nos instances, chevauchement (5) | 0,23 | 0,29 | 0,38 | **0,46** | 0,17 | 0,42 |
+| données réelles (5 jeux) | 0,16 | 0,15 | **0,28** | 0,26 | 0,02 | – |
 
 \* réponse triviale : tout le monde dans une seule communauté pendant toute la
-durée, comme repère.
+durée, comme repère. LAGO : ω = 10 sur les instances de l'article et en
+partition, 50 avec chevauchement, 3 sur données réelles (avec son réglage par
+défaut ω = 2, il n'obtient que 0,19 sur les instances de l'article).
 
-* Sur le banc de l'article, la piste B est la meilleure méthode, deux fois devant
-  Louvain, LAGO, LSCPM et la piste A. La coupe directe sur la courbure de départ
-  (sans flot) donne le même niveau 10 à 15 fois plus vite, et le choix automatique
-  entre coupe directe et flot monte à 0,43, mais ce choix ne se transpose pas aux
-  données réelles.
-* Sur nos instances en partition, la piste A et Louvain sont devant.
-* Avec chevauchement, aucune méthode ne dépasse la réponse triviale.
-* Sur données réelles, Louvain sur le graphe espace-temps est le meilleur : le
-  graphe construit pour la piste A est une bonne base, mais l'apport de la
-  courbure n'y apparaît pas.
+* LAGO (Brabant et al. 2025), une fois son lissage réglé, est la meilleure méthode
+  sur les bancs synthétiques, et la seule au-dessus de la réponse triviale avec
+  chevauchement.
+* Sur le banc de l'article, la piste B est deuxième, deux fois devant la piste A,
+  Louvain et LSCPM : la géométrie espace-temps améliore nettement la piste A. La
+  coupe directe sur la courbure de départ donne le même niveau 10 à 15 fois plus
+  vite ; le choix automatique entre coupe directe et flot monte à 0,43, mais ne se
+  transpose pas aux données réelles.
+* Sur données réelles, Louvain sur le graphe espace-temps et LAGO font mieux que
+  les deux pistes : le graphe construit pour la piste A est une bonne base, mais
+  l'apport de la courbure n'y apparaît pas.
 
 ## Limites et pistes
 

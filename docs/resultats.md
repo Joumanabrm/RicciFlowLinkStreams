@@ -525,7 +525,8 @@ Résultats : `resultats/piste_b/mosaic_martin.csv`,
 
 (valeurs : F̃1_LS moyen sur les 10 runs)
 
-Lecture :
+Lecture (avant la comparaison avec LAGO, plus bas, qui fait mieux que la piste B
+sur ce banc une fois son lissage réglé) :
 
 * sur ces instances, la piste B est nettement devant la piste A et devant LSCPM
   dès ϕ = 0,2. Elle reste bien au-dessus de la réponse triviale jusqu'à ϕ = 0,6 :
@@ -611,18 +612,18 @@ arrondi sont fusionnés. Script : `experiences/lago_comparaison.py`, résultats 
 Instances de Martin (F̃1_LS moyen sur 10 runs ; Louvain sur le graphe de la
 piste A ajouté, `resultats/piste_b/louvain_martin.csv`) :
 
-| ϕ | piste A | piste B (base) | piste B (`coupe="auto"`) | Louvain | LAGO | LSCPM (Δ = 2,1) | tout en un |
-|---|---|---|---|---|---|---|---|
-| 0,1 | 0,316 | 0,567 | **0,753** | 0,427 | 0,208 | 0,607 | 0,085 |
-| 0,2 | 0,326 | 0,651 | **0,906** | 0,319 | 0,086 | 0,567 | 0,106 |
-| 0,3 | 0,120 | 0,608 | **0,637** | 0,194 | 0,109 | 0,346 | 0,128 |
-| 0,4 | 0,134 | **0,527** | **0,527** | 0,160 | 0,261 | 0,117 | 0,141 |
-| 0,5 | 0,100 | **0,326** | **0,326** | 0,128 | 0,239 | 0,044 | 0,157 |
-| 0,6 | 0,092 | 0,275 | 0,275 | 0,110 | **0,307** | 0,026 | 0,166 |
-| 0,7 | 0,089 | 0,194 | 0,194 | 0,093 | **0,210** | 0,015 | 0,192 |
-| 0,8 | 0,075 | 0,154 | 0,149 | 0,075 | 0,136 | 0,008 | **0,237** |
-| 0,9 | 0,091 | 0,106 | 0,102 | 0,069 | 0,114 | 0,005 | **0,227** |
-| moyenne | 0,149 | 0,379 | **0,430** | 0,175 | 0,186 | 0,193 | 0,160 |
+| ϕ | piste A | piste B (base) | piste B (`coupe="auto"`) | Louvain | LAGO ω = 2 | **LAGO ω = 10** | LSCPM (Δ = 2,1) | tout en un |
+|---|---|---|---|---|---|---|---|---|
+| 0,1 | 0,316 | 0,567 | 0,753 | 0,427 | 0,208 | **0,882** | 0,607 | 0,085 |
+| 0,2 | 0,326 | 0,651 | 0,906 | 0,319 | 0,086 | **0,935** | 0,567 | 0,106 |
+| 0,3 | 0,120 | 0,608 | 0,637 | 0,194 | 0,109 | **0,943** | 0,346 | 0,128 |
+| 0,4 | 0,134 | 0,527 | 0,527 | 0,160 | 0,261 | **0,913** | 0,117 | 0,141 |
+| 0,5 | 0,100 | 0,326 | 0,326 | 0,128 | 0,239 | **0,636** | 0,044 | 0,157 |
+| 0,6 | 0,092 | 0,275 | 0,275 | 0,110 | 0,307 | **0,566** | 0,026 | 0,166 |
+| 0,7 | 0,089 | 0,194 | 0,194 | 0,093 | 0,210 | **0,348** | 0,015 | 0,192 |
+| 0,8 | 0,075 | 0,154 | 0,149 | 0,075 | 0,136 | **0,213** | 0,008 | 0,237 |
+| 0,9 | 0,091 | 0,106 | 0,102 | 0,069 | 0,114 | **0,136** | 0,005 | 0,227 |
+| moyenne | 0,149 | 0,379 | 0,430 | 0,175 | 0,186 | **0,619** | 0,193 | 0,160 |
 
 Louvain, qui est le meilleur sur données réelles, n'obtient ici que 0,175 sur le
 même graphe espace-temps que la piste A : sur le banc de l'article, la courbure
@@ -641,12 +642,45 @@ triviale : 0,416). Sur HSD11, LAGO obtient 0,250 (22 communautés), juste devant
 piste A (0,243) et la piste B (0,206). Tableau complet sur les données réelles
 ci-dessous.
 
-Lecture : sur le banc de l'article, la piste B fait deux fois mieux que LAGO en
-moyenne, surtout quand les communautés sont bien séparées ; LAGO n'est devant
-qu'à ϕ = 0,6 et 0,7, et de peu. LAGO découpe beaucoup quand les communautés sont
-nettes (31 communautés à ϕ = 0,1 pour 1,5 vraies). Sur nos instances et sur
-HSD11, LAGO, la piste A, la piste B et Louvain sont du même ordre : aucune
-méthode n'écrase les autres sur données réelles.
+**Sensibilité de LAGO à son lissage ω** (`resultats/piste_b/lago_*_omega.csv`).
+ω se compte en pas de temps ; le réglage par défaut (ω = 2) était trop faible pour
+ces bancs. F̃1_LS moyen :
+
+| banc | ω = 2 | ω = 10 | ω = 50 | ω = 200 |
+|---|---|---|---|---|
+| instances de Martin | 0,186 | **0,619** | **0,619** | **0,619** |
+| nos instances, partition | 0,440 | **0,547** | 0,464 | 0,464 |
+| nos instances, chevauchement | 0,203 | 0,357 | **0,458** | **0,458** |
+
+| jeu réel (pas de 20 s) | ω = 3 (1 min) | ω = 15 (5 min) | ω = 45 | ω = 180 (1 h) |
+|---|---|---|---|---|
+| HSD11 | 0,243 | **0,250** | 0,171 | 0,078 |
+| HSD12 | **0,272** | 0,170 | 0,090 | 0,026 |
+| HSD13 | 0,402 | **0,428** | 0,168 | 0,078 |
+| InVS13 | **0,144** | 0,049 | 0,008 | 0,008 |
+| InVS15 | **0,226** | 0,112 | 0,039 | 0,014 |
+| moyenne | **0,257** | 0,202 | 0,095 | 0,041 |
+
+Lecture, qui **corrige la conclusion précédente** :
+
+* bien réglé, **LAGO est la meilleure méthode sur le banc de l'article** :
+  0,62 en moyenne avec ω ≥ 10 (résultat stable de 10 à 200), contre 0,38 pour la
+  piste B (0,43 avec `coupe="auto"`). Il retrouve presque parfaitement les
+  communautés jusqu'à ϕ = 0,4 (0,88 à 0,94) et reste devant à tous les ϕ ;
+* sur nos instances, LAGO bien réglé passe aussi devant : 0,55 en partition
+  (piste A 0,52) et 0,46 avec chevauchement, seule méthode au-dessus de la
+  réponse triviale (0,42) ;
+* sur données réelles, LAGO avec ω = 3 obtient 0,26 en moyenne, au niveau de
+  Louvain (0,28) ; les pistes A et B restent derrière (0,16 et 0,15) ;
+* sur le banc de l'article, la piste B reste nettement devant la piste A,
+  Louvain et LSCPM : la courbure espace-temps améliore bien la piste A, mais ne
+  rattrape pas la méthode publiée de référence.
+
+Équité du réglage : ω a été choisi parmi quatre valeurs en regardant la vérité
+terrain, ce qui avantage un peu LAGO. Sur les instances de Martin, le résultat
+est le même pour ω = 10, 50 et 200, donc il ne dépend pas de ce choix. Les
+réglages des pistes A et B ont été fixés une fois pour toutes (ablation sur nos
+instances seulement).
 
 ### Données réelles : toutes les méthodes (F̃1_LS, Δ = 600 s)
 
@@ -655,6 +689,7 @@ Repère : classe × jour pour les lycées, service × jour pour les lieux de tra
 | méthode | HSD11 | HSD12 | HSD13 | InVS13 | InVS15 | moyenne |
 |---|---|---|---|---|---|---|
 | Louvain sur le graphe de la piste A | **0,341** | **0,302** | 0,370 | **0,201** | **0,175** | **0,278** |
+| LAGO (ω = 3) | 0,243 | 0,272 | **0,402** | 0,144 | **0,226** | 0,257 |
 | LAGO (ω = 15) | 0,250 | 0,170 | **0,427** | 0,049 | 0,112 | 0,202 |
 | piste A | 0,243 | 0,120 | 0,225 | 0,098 | 0,102 | 0,158 |
 | piste B | 0,206 | 0,161 | 0,126 | 0,127 | 0,125 | 0,149 |
@@ -666,7 +701,8 @@ viennent de `resultats/sociopatterns/`, `resultats/piste_b/hsd1*_piste_A_B.csv`,
 `resultats/piste_b/invs1*_toutes_methodes.csv` et `resultats/piste_b/lago_reels.csv`)
 
 Lecture : sur données réelles, Louvain appliqué au graphe espace-temps de la
-piste A est le meilleur en moyenne, et LAGO est le meilleur sur HSD13. Les pistes
+piste A est le meilleur en moyenne (0,28), suivi de près par LAGO avec ω = 3
+(0,26), qui gagne sur InVS15 ; LAGO avec ω = 15 est le meilleur sur HSD13. Les pistes
 A et B sont au même niveau entre elles, devant LSFALO et LSCPM mais derrière
 Louvain et LAGO. Sur ces données, l'apport de la courbure de Ricci n'apparaît pas :
 le graphe espace-temps construit pour la piste A est en revanche une bonne base,
@@ -676,7 +712,12 @@ puisque Louvain l'exploite mieux que toutes les autres méthodes.
 
 | banc | meilleure méthode | piste B |
 |---|---|---|
-| instances de l'article (Martin) | **piste B** (0,38 ; 0,43 avec `coupe="auto"`) | 1re, deux fois Louvain, LAGO, LSCPM et la piste A |
-| nos instances, partition | piste A (0,52), Louvain (0,51) | 0,41 (0,44 avec `coupe="auto"`), au niveau de LAGO |
-| nos instances, chevauchement | aucune ne bat la réponse triviale (0,42) | 0,29 |
-| données réelles | Louvain (0,28 en moyenne), LAGO sur HSD13 | 0,15, au niveau de la piste A ; `coupe="auto"` y fait pire (0,07) |
+| instances de l'article (Martin) | **LAGO bien réglé** (0,62) | 2e (0,38 ; 0,43 avec `coupe="auto"`), devant piste A, Louvain, LSCPM |
+| nos instances, partition | LAGO ω = 10 (0,55), puis piste A (0,52) et Louvain (0,51) | 0,41 (0,44 avec `coupe="auto"`) |
+| nos instances, chevauchement | LAGO ω = 50 (0,46), seul au-dessus de la réponse triviale (0,42) | 0,29 |
+| données réelles | Louvain (0,28), LAGO ω = 3 (0,26) | 0,15, au niveau de la piste A ; `coupe="auto"` y fait pire (0,07) |
+
+En une phrase : la géométrie espace-temps de la piste B améliore nettement la
+piste A sur le banc de l'article, mais LAGO, une fois son lissage réglé, reste la
+meilleure méthode sur les bancs synthétiques, et LAGO comme Louvain font mieux
+que les deux pistes sur données réelles.
