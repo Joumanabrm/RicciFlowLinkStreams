@@ -575,3 +575,48 @@ Lecture : comme sur les lycées, toutes les méthodes restent loin du repère. L
 piste B passe devant la piste A, mais Louvain reste le meilleur. Le service est
 sans doute un repère moins fidèle que la classe : des collègues de services
 différents se croisent beaucoup.
+
+### Comparaison avec LAGO (Brabant, Bonifati, Cazabet 2025)
+
+LAGO (arXiv:2510.00741, bibliothèque `dcd-lago` 1.2.1) optimise la modularité
+longitudinale directement sur un flot de liens instantanés : c'est la méthode
+publiée la plus proche de notre cadre. Réglages : `lex="MM"`, raffinement
+`STEM`, lissage ω = 2 sur Mosaic et ω = 15 sur SocioPatterns (comme dans leur
+article). LAGO veut des temps entiers : pas de 1 sur les instances de Martin,
+0,1 sur les nôtres, 20 s sur SocioPatterns ; les liens devenus identiques après
+arrondi sont fusionnés. Script : `experiences/lago_comparaison.py`, résultats :
+`resultats/piste_b/lago_*.csv`.
+
+Instances de Martin (F̃1_LS moyen sur 10 runs) :
+
+| ϕ | piste A | piste B (base) | piste B (`coupe="auto"`) | LAGO | LSCPM (Δ = 2,1) | tout en un |
+|---|---|---|---|---|---|---|
+| 0,1 | 0,316 | 0,567 | **0,753** | 0,208 | 0,607 | 0,085 |
+| 0,2 | 0,326 | 0,651 | **0,906** | 0,086 | 0,567 | 0,106 |
+| 0,3 | 0,120 | 0,608 | **0,637** | 0,109 | 0,346 | 0,128 |
+| 0,4 | 0,134 | **0,527** | **0,527** | 0,261 | 0,117 | 0,141 |
+| 0,5 | 0,100 | **0,326** | **0,326** | 0,239 | 0,044 | 0,157 |
+| 0,6 | 0,092 | 0,275 | 0,275 | **0,307** | 0,026 | 0,166 |
+| 0,7 | 0,089 | 0,194 | 0,194 | **0,210** | 0,015 | 0,192 |
+| 0,8 | 0,075 | 0,154 | 0,149 | 0,136 | 0,008 | **0,237** |
+| 0,9 | 0,091 | 0,106 | 0,102 | 0,114 | 0,005 | **0,227** |
+| moyenne | 0,149 | 0,379 | **0,430** | 0,186 | 0,193 | 0,160 |
+
+(la colonne `coupe="auto"` est calculée à partir des résultats de la base et de la
+coupe directe, en appliquant la règle du seuil −0,545 ; pour les runs 1 à 3, qui
+ont servi à fixer le seuil, elle est donc un peu optimiste)
+
+Nos instances : en partition, LAGO obtient 0,440 (25,8 communautés), au niveau de
+la piste B (0,414, ou 0,435 avec `coupe="auto"`) et derrière la piste A (0,522) et
+Louvain (0,513). En chevauchement, LAGO obtient 0,203 avec plus de 100
+communautés, le plus bas de toutes les méthodes (piste B : 0,289 ; réponse
+triviale : 0,416). Sur HSD11, LAGO obtient 0,250 (22 communautés), juste devant la
+piste A (0,243) et la piste B (0,206). Les autres jeux réels étaient encore en
+cours au moment de la copie.
+
+Lecture : sur le banc de l'article, la piste B fait deux fois mieux que LAGO en
+moyenne, surtout quand les communautés sont bien séparées ; LAGO n'est devant
+qu'à ϕ = 0,6 et 0,7, et de peu. LAGO découpe beaucoup quand les communautés sont
+nettes (31 communautés à ϕ = 0,1 pour 1,5 vraies). Sur nos instances et sur
+HSD11, LAGO, la piste A, la piste B et Louvain sont du même ordre : aucune
+méthode n'écrase les autres sur données réelles.

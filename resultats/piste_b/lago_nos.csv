@@ -1,0 +1,11 @@
+banc,instance,phi,graine,methode,lex,omega,nb_detectees,nb_reference,f1_ls,nmi_ls,f1_1a1,ari,q_cm,q_cm_locale,duree_s
+nos_partition,partition_g0,,0,lago,MM,2.0,12,9,0.529,0.344,0.5359,0.4603,0.0422,0.5676,1.7
+nos_partition,partition_g1,,1,lago,MM,2.0,7,5,0.7113,0.691,0.9017,0.3653,0.1453,0.6395,3.2
+nos_partition,partition_g2,,2,lago,MM,2.0,32,10,0.377,0.217,0.3981,0.4294,0.0049,0.4844,6.9
+nos_partition,partition_g3,,3,lago,MM,2.0,36,14,0.3113,0.0947,0.2996,0.3347,0.0047,0.4716,6.9
+nos_partition,partition_g4,,4,lago,MM,2.0,42,13,0.2702,0.0795,0.269,0.3149,0.0346,0.4338,6.2
+nos_chevauchement,chevauchement_g0,,0,lago,MM,2.0,79,9,0.2546,0.0938,0.2279,nan,0.0005,0.3641,3.4
+nos_chevauchement,chevauchement_g1,,1,lago,MM,2.0,114,7,0.1529,0.0893,0.1582,nan,0.0002,0.2638,4.1
+nos_chevauchement,chevauchement_g2,,2,lago,MM,2.0,98,10,0.1721,0.1235,0.2977,nan,0.0008,0.3103,6.0
+nos_chevauchement,chevauchement_g3,,3,lago,MM,2.0,77,11,0.2394,0.1433,0.2416,nan,0.017,0.3072,6.7
+nos_chevauchement,chevauchement_g4,,4,lago,MM,2.0,204,11,0.1957,0.0299,0.1892,nan,0.0001,0.2183,11.5
