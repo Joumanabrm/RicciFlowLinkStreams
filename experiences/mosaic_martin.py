@@ -19,6 +19,7 @@ import time
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RACINE, "src"))
 
+from ricci_ls.baselines import louvain_evenementiel                      # noqa: E402
 from ricci_ls.metriques import evaluer                                   # noqa: E402
 from ricci_ls.mosaic_martin import charger_instance, lire_communautes    # noqa: E402
 from ricci_ls.pipeline import piste_a                                    # noqa: E402
@@ -120,6 +121,18 @@ def main():
                                   "duree_s": time.perf_counter() - t})
                 ajouter(chemin, ligne, COLONNES)
                 print(f"    {methode:<13} F1_LS={e['f1_ls']:.3f}  NMI_LS={e['nmi_ls']:.3f}  "
+                      f"({e['nb_detectees']} communautes, {ligne['duree_s']:.0f} s)", flush=True)
+
+            if "louvain" in args.methodes and (nom, "louvain") not in fait:
+                # Louvain sur le graphe espace-temps de la piste A (memes cases, meme lambda)
+                t = time.perf_counter()
+                comms = louvain_evenementiel(L, lam=PISTE_A["lam"], resolution=CASE,
+                                             representation="cases", seed=infos["run"])
+                e = evaluer(comms, V, LD)
+                ligne = arrondir({**base, **e, "methode": "louvain", "delta": DELTA_EVAL / 100,
+                                  "duree_s": time.perf_counter() - t})
+                ajouter(chemin, ligne, COLONNES)
+                print(f"    louvain       F1_LS={e['f1_ls']:.3f}  NMI_LS={e['nmi_ls']:.3f}  "
                       f"({e['nb_detectees']} communautes, {ligne['duree_s']:.0f} s)", flush=True)
 
             if "lscpm" in args.methodes and (nom, "lscpm") not in fait:

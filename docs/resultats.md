@@ -438,6 +438,27 @@ atteint presque le plafond (+11 % par rapport à la base). Par ϕ sur le test :
 0,79 / 0,88 / 0,62 à ϕ = 0,1 / 0,2 / 0,3 (coupe directe choisie), puis identique
 à la base au-delà (flot choisi).
 
+**Sur données réelles, le seuil ne se transpose pas** (`experiences/piste_b_auto_reels.py`,
+`resultats/piste_b/piste_b_auto_reels.csv`) :
+
+| jeu | courbure moyenne au départ | choix | F̃1 coupe directe | F̃1 base (flot) | F̃1 choix automatique |
+|---|---|---|---|---|---|
+| HSD11 | −0,437 | coupe directe | 0,049 | 0,206 | 0,049 |
+| HSD12 | −0,513 | coupe directe | 0,050 | 0,161 | 0,050 |
+| HSD13 | −0,466 | coupe directe | 0,013 | 0,126 | 0,013 |
+| InVS13 | −0,351 | coupe directe | 0,114 | 0,127 | 0,114 |
+| InVS15 | −0,702 | flot | 0,089 | 0,125 | 0,125 |
+| moyenne | | | 0,063 | **0,149** | 0,070 |
+
+Sur les lycées et les lieux de travail, la courbure moyenne du départ tombe du
+côté « structure nette » alors que la coupe directe y est très mauvaise : elle
+rend 2 à 12 communautés énormes, ou au contraire une centaine de petites. Le
+choix automatique divise alors le score par deux. **La règle est donc propre aux
+instances Mosaic** : la valeur de la courbure moyenne dépend trop de la densité
+et de la durée des données pour servir de seuil universel. La base (avec flot)
+reste la méthode par défaut, et `coupe="auto"` doit être présentée comme un
+résultat limité à Mosaic, à recalibrer pour chaque type de données.
+
 Autres indicateurs essayés : la part d'arêtes de courbure négative marche aussi
 bien sur les instances de Martin (0,422 sur le test) mais se transpose mal à nos
 instances (0,386 en partition, moins que la base) ; la courbure moyenne est donc
@@ -587,20 +608,26 @@ article). LAGO veut des temps entiers : pas de 1 sur les instances de Martin,
 arrondi sont fusionnés. Script : `experiences/lago_comparaison.py`, résultats :
 `resultats/piste_b/lago_*.csv`.
 
-Instances de Martin (F̃1_LS moyen sur 10 runs) :
+Instances de Martin (F̃1_LS moyen sur 10 runs ; Louvain sur le graphe de la
+piste A ajouté, `resultats/piste_b/louvain_martin.csv`) :
 
-| ϕ | piste A | piste B (base) | piste B (`coupe="auto"`) | LAGO | LSCPM (Δ = 2,1) | tout en un |
-|---|---|---|---|---|---|---|
-| 0,1 | 0,316 | 0,567 | **0,753** | 0,208 | 0,607 | 0,085 |
-| 0,2 | 0,326 | 0,651 | **0,906** | 0,086 | 0,567 | 0,106 |
-| 0,3 | 0,120 | 0,608 | **0,637** | 0,109 | 0,346 | 0,128 |
-| 0,4 | 0,134 | **0,527** | **0,527** | 0,261 | 0,117 | 0,141 |
-| 0,5 | 0,100 | **0,326** | **0,326** | 0,239 | 0,044 | 0,157 |
-| 0,6 | 0,092 | 0,275 | 0,275 | **0,307** | 0,026 | 0,166 |
-| 0,7 | 0,089 | 0,194 | 0,194 | **0,210** | 0,015 | 0,192 |
-| 0,8 | 0,075 | 0,154 | 0,149 | 0,136 | 0,008 | **0,237** |
-| 0,9 | 0,091 | 0,106 | 0,102 | 0,114 | 0,005 | **0,227** |
-| moyenne | 0,149 | 0,379 | **0,430** | 0,186 | 0,193 | 0,160 |
+| ϕ | piste A | piste B (base) | piste B (`coupe="auto"`) | Louvain | LAGO | LSCPM (Δ = 2,1) | tout en un |
+|---|---|---|---|---|---|---|---|
+| 0,1 | 0,316 | 0,567 | **0,753** | 0,427 | 0,208 | 0,607 | 0,085 |
+| 0,2 | 0,326 | 0,651 | **0,906** | 0,319 | 0,086 | 0,567 | 0,106 |
+| 0,3 | 0,120 | 0,608 | **0,637** | 0,194 | 0,109 | 0,346 | 0,128 |
+| 0,4 | 0,134 | **0,527** | **0,527** | 0,160 | 0,261 | 0,117 | 0,141 |
+| 0,5 | 0,100 | **0,326** | **0,326** | 0,128 | 0,239 | 0,044 | 0,157 |
+| 0,6 | 0,092 | 0,275 | 0,275 | 0,110 | **0,307** | 0,026 | 0,166 |
+| 0,7 | 0,089 | 0,194 | 0,194 | 0,093 | **0,210** | 0,015 | 0,192 |
+| 0,8 | 0,075 | 0,154 | 0,149 | 0,075 | 0,136 | 0,008 | **0,237** |
+| 0,9 | 0,091 | 0,106 | 0,102 | 0,069 | 0,114 | 0,005 | **0,227** |
+| moyenne | 0,149 | 0,379 | **0,430** | 0,175 | 0,186 | 0,193 | 0,160 |
+
+Louvain, qui est le meilleur sur données réelles, n'obtient ici que 0,175 sur le
+même graphe espace-temps que la piste A : sur le banc de l'article, la courbure
+de la piste B apporte bien quelque chose par rapport à un simple découpage par
+modularité.
 
 (la colonne `coupe="auto"` est calculée à partir des résultats de la base et de la
 coupe directe, en appliquant la règle du seuil −0,545 ; pour les runs 1 à 3, qui
@@ -649,7 +676,7 @@ puisque Louvain l'exploite mieux que toutes les autres méthodes.
 
 | banc | meilleure méthode | piste B |
 |---|---|---|
-| instances de l'article (Martin) | **piste B** (0,38 ; 0,43 avec `coupe="auto"`) | 1re, deux fois LAGO, LSCPM et la piste A |
+| instances de l'article (Martin) | **piste B** (0,38 ; 0,43 avec `coupe="auto"`) | 1re, deux fois Louvain, LAGO, LSCPM et la piste A |
 | nos instances, partition | piste A (0,52), Louvain (0,51) | 0,41 (0,44 avec `coupe="auto"`), au niveau de LAGO |
 | nos instances, chevauchement | aucune ne bat la réponse triviale (0,42) | 0,29 |
-| données réelles | Louvain (0,28 en moyenne), LAGO sur HSD13 | 0,15, au niveau de la piste A |
+| données réelles | Louvain (0,28 en moyenne), LAGO sur HSD13 | 0,15, au niveau de la piste A ; `coupe="auto"` y fait pire (0,07) |

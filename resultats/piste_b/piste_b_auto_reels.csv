@@ -1,0 +1,6 @@
+jeu,part_negative,part_negative_interaction,part_negative_persistance,courbure_mediane,courbure_moyenne,nb_detectees,f1_ls,nmi_ls,duree_s,choix
+HSD11,0.705,0.8453,0.411,-0.2923,-0.4368,3,0.0494,0.0111,36.5,coupe_directe
+InVS13,0.6232,0.7865,0.4803,-0.1238,-0.3514,102,0.1139,0.0,38.8,coupe_directe
+HSD12,0.6914,0.9009,0.3935,-0.2541,-0.5127,12,0.0504,0.0153,101.1,coupe_directe
+InVS15,0.6892,0.9097,0.3857,-0.2968,-0.7023,11,0.0895,0.0091,265.6,flot
+HSD13,0.7438,0.9062,0.3641,-0.3276,-0.4661,2,0.0133,0.0015,302.3,coupe_directe
