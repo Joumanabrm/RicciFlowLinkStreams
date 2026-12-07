@@ -1,53 +1,100 @@
-# Flot de Ricci sur link streams — Piste A sur l'Overlapping Mosaic Benchmark
+# Flot de Ricci sur link streams — pistes A et B
 
 Projet de recherche M1/M2 2026-2027, L3i (référent : Martin Waffo Kemgne) :
 *Détection de communautés dans les réseaux dynamiques*.
 
-Ce dépôt repart de deux bases :
+Deux façons d'utiliser la courbure d'Ollivier-Ricci pour trouver des communautés
+dans un link stream, c'est-à-dire des groupes de personnes sur des intervalles de
+temps :
+
+* **piste A** : le link stream est transformé en graphe espace-temps (une personne
+  dans une tranche de temps = un nœud, reliés par les contacts et par la
+  continuité d'une personne dans le temps), puis on y applique la courbure de
+  Ricci classique, le flot et une coupe ;
+* **piste B** : mêmes nœuds, mêmes arêtes, même flot, mais une géométrie
+  espace-temps. La longueur d'une arête mélange distance dans le réseau et écart
+  de temps, D = ω ln(1 + d_S/σ) + (1 − ω) ln(1 + |Δt|/τ), et l'entourage d'un nœud
+  (u, t) est tourné vers son avenir proche : les contacts de u dans [t, t + τ_h],
+  pondérés par e^(−D).
+
+Le dépôt repart de :
 
 * le **générateur Overlapping Mosaic** de Martin Waffo Kemgne, embarqué tel quel
   dans `external/OverlappingMosaicBenchmark/` (voir `external/LISEZMOI.md`) ;
-* son implémentation de **LSFALO**, embarquée telle quelle dans `external/lsfalo/`,
-  et le code officiel de **LSCPM** (Baudin et al., TIME 2023), dans `external/lscpm/` :
-  les deux baselines propres aux link streams du sujet ;
+* son implémentation de **LSFALO** (`external/lsfalo/`) et le code officiel de
+  **LSCPM** (Baudin et al., TIME 2023, `external/lscpm/`) ;
 * le **prototype de la piste A** du dépôt
-  [Link_Stream_Community](https://github.com/Joumanabrm/Link_Stream_Community) :
-  graphe événementiel, courbure d'Ollivier-Ricci, flot, chirurgie, baselines et
-  métriques. Le code a été repris, adapté au passage à l'échelle et complété.
-
-Il les relie pour **terminer la piste A** : appliquer la méthode aux link streams
-Mosaic, avec vérité terrain chevauchante, et l'évaluer avec les métriques de
-l'article (F̃1_LS, NMI_LS, Q_LS^CM).
+  [Link_Stream_Community](https://github.com/Joumanabrm/Link_Stream_Community),
+  repris, adapté au passage à l'échelle et complété.
 
 ## Installation et reproduction
 
 ```bash
 pip install -r requirements.txt
-python reproduire.py --rapide   # tests + exemples jouets + 1 instance Mosaic (~3 min)
-python reproduire.py            # campagne complète : 3 scénarios x 5 graines + ablation
+python -m pytest -q tests/        # 50 tests
+python reproduire.py --rapide     # tests + exemples jouets + 1 instance Mosaic (~3 min)
+python reproduire.py              # campagne piste A complète : 3 scénarios x 5 graines + ablation
 ```
 
-Sorties :
-* `--rapide` et tout lancement direct des scripts : `sorties/`, **ignoré par git**,
-  pour que les essais n'écrasent jamais les résultats publiés ;
-* campagne complète : `resultats/reproduction/` et `figures/reproduction/` ;
-* résultats publiés : `resultats/campagne5*/` (campagne 5 graines), `resultats/`
-  (campagne 3 graines, ablation), avec les figures correspondantes dans `figures/`.
+Toutes les expériences écrivent par défaut dans `sorties/`, **ignoré par git**,
+pour que les essais n'écrasent jamais les résultats publiés (`resultats/`,
+`figures/`). Les scripts de la piste B écrivent chaque ligne dès qu'elle est
+calculée : un calcul interrompu reprend là où il s'était arrêté.
 
-Pour lancer une campagne à publier, donner les dossiers explicitement :
-`python experiences/mosaic_piste_a.py --graines 0 1 2 3 4 --sortie resultats/<nom> --figures figures/<nom>`.
+### Données externes
 
-Utilisation directe :
+* **SocioPatterns** (lycées HSD11, HSD12, HSD13 ; lieux de travail InVS13, InVS15) :
+  fichiers bruts dans `donnees/sociopatterns/` (liens de téléchargement dans
+  `docs/resultats.md`). Ils sont identiques à ceux fournis par Martin.
+* **Instances Mosaic de l'article** (fournies par Martin, zip `datasets.zip`, non
+  versionné) : 90 instances, ϕ = 0,1 à 0,9, 10 runs chacun. Les scripts prennent
+  le chemin du dossier `MOSAIC` en argument (`--donnees`).
+* **LAGO** (Brabant et al. 2025) : `pip install dcd-lago`, seulement pour
+  `experiences/lago_comparaison.py`.
+
+### Expériences
+
+| script | contenu |
+|---|---|
+| `experiences/mosaic_piste_a.py` | piste A et baselines sur nos instances Mosaic (+ ablation) |
+| `experiences/piste_b_mosaic.py` | pistes A et B sur nos instances, diagnostic, ablation |
+| `experiences/piste_b_complement.py` | graines supplémentaires, LSFALO et LSCPM, ablation sur 5 graines |
+| `experiences/mosaic_martin.py` | grille de l'article : pistes A et B, Louvain, LSCPM de Martin |
+| `experiences/piste_b_variantes.py` | variantes de la piste B (normalisation, coupe directe, flot réduit) |
+| `experiences/piste_b_indicateur.py` | indicateur de bruit pour le choix automatique coupe directe / flot |
+| `experiences/piste_b_auto_reels.py` | choix automatique testé sur les données réelles |
+| `experiences/sociopatterns_reels.py` | toutes les méthodes sur les 5 jeux SocioPatterns |
+| `experiences/lago_comparaison.py` | LAGO sur tous les bancs |
+| `experiences/hsd11.py` | HSD11 à partir des fichiers préparés par Martin |
+
+Exemple pour la grille de l'article :
+`python experiences/mosaic_martin.py --donnees <dossier MOSAIC> --runs 1 2 3`.
+
+### Utilisation directe
 
 ```python
 from ricci_ls.mosaic import generer_mosaic
 from ricci_ls.pipeline import piste_a
+from ricci_ls.piste_b import piste_b
 from ricci_ls.metriques import evaluer
 
-L, verite, M, infos = generer_mosaic(seed=0, ot_frac=0.2, on_frac=0.2)
-r = piste_a(L, representation="cases", resolution=3.0, lam=1/3, p=2, iterations=15)
-print(evaluer(r["communautes"], verite, L.delta_transformation(1.0)))
+L, verite, M, infos = generer_mosaic(seed=0, nodes=60, t_end=60.0)
+LD = L.delta_transformation(1.0)
+
+ra = piste_a(L, representation="cases", resolution=3.0, lam=1/3, p=2, iterations=15)
+rb = piste_b(L, representation="cases", resolution=3.0, omega=0.5, k=5.0)
+print(evaluer(ra["communautes"], verite, LD))
+print(evaluer(rb["communautes"], verite, LD))
+
+# variantes de la piste B (la base ci-dessus reste la méthode par défaut)
+piste_b(L, representation="cases", resolution=3.0, coupe="courbure")  # coupe directe, sans flot
+piste_b(L, representation="cases", resolution=3.0, coupe="auto")      # choix automatique (réglé sur Mosaic)
 ```
+
+Passage entre les deux formes de link stream : `L.delta_transformation(delta)`
+(instantané vers durées fixes, définition 1.c de l'article de Martin) et
+`L.echantillonner(pas)` (durées vers instantané, une longue durée devient
+plusieurs contacts).
 
 ## Organisation
 
@@ -56,29 +103,37 @@ external/OverlappingMosaicBenchmark/   générateur de M. Waffo Kemgne (non modi
 external/lsfalo/                       LSFALO de M. Waffo Kemgne (non modifié)
 external/lscpm/                        LSCPM, code officiel (licence MIT, non modifié)
 src/ricci_ls/
-  linkstream.py          link stream instantané / intervalle, Δ-transformation
+  linkstream.py          link stream instantané / intervalle, Δ-transformation, échantillonnage
   communaute.py          communauté temporelle {(u, I_u)}
-  graphe_evenementiel.py Piste A : états (u,t), interaction + persistance ; 3 représentations
+  graphe_evenementiel.py graphe espace-temps : états (u,t), interaction + persistance ; 3 représentations
   courbure.py            Ollivier-Ricci (Dijkstra local exact + transport optimal)
   flot.py                flot de Ricci, normalisation, historique par itération r
   chirurgie.py           3 règles de seuil, reconstruction en intervalles I_u
   pipeline.py            piste_a(L, ...) : méthode complète
-  baselines.py           graphe agrégé, snapshots, Louvain sur graphe événementiel
+  piste_b.py             piste_b(L, ...) : distance espace-temps, mesures sur l'horizon, flot, variantes
+  baselines.py           graphe agrégé, snapshots, Louvain sur le graphe espace-temps
   lsfalo.py              adaptateur LSFALO (cliques temporelles maximales + appel de son code)
   lscpm.py               adaptateur LSCPM (k = 3 à 7, k choisi par la modularité)
-  metriques.py           F1 1-1, ARI/NMI (origine) + F̃1_LS, NMI_LS, Q_LS^CM (article)
+  metriques.py           F1 1-1, ARI/NMI + F̃1_LS, NMI_LS, Q_LS^CM (article, validées sur ses figures)
   mosaic.py              adaptateur Mosaic -> LinkStream + vérité terrain
-  sociopatterns.py       SocioPatterns : fichiers bruts -> link stream + vraie réponse (classe x jour)
+  mosaic_martin.py       lecture des instances Mosaic de l'article fournies par Martin
+  sociopatterns.py       SocioPatterns : fichiers bruts -> link stream + repère (classe ou service x jour)
   figures.py             courbures, poids, chirurgie, communautés dans V x T
-experiences/
-  mosaic_piste_a.py      protocole comparatif sur Mosaic (+ ablation)
-  hsd11.py               HSD11 à partir des fichiers préparés par Martin (dépôt LSFALO)
-  sociopatterns_reels.py les 5 jeux SocioPatterns à partir des fichiers bruts
-  exemples_jouets.py     figures sur les petits exemples de donnees/
-tests/                   38 tests (pytest)
-docs/piste_a.md          note de formalisation (temps t / itération r, voisinage, distance, mesure)
-reproduire.py            script unique de reproduction
+experiences/             voir le tableau ci-dessus
+tests/                   50 tests (pytest)
+docs/piste_a.md          note de formalisation de la piste A
+docs/resultats.md        tous les résultats, diagnostics et limites
+reproduire.py            reproduction de la campagne piste A
 ```
+
+### Note sur « Louvain »
+
+Louvain classique ne s'applique pas à un link stream. La méthode notée « Louvain »
+dans les tableaux est une **référence construite dans ce projet** : Louvain
+(networkx, Blondel et al. 2008) appliqué au graphe espace-temps de la piste A.
+Elle utilise exactement le même graphe que la piste A et sert à mesurer ce
+qu'apporte la courbure. L'adaptation publiée de Louvain aux link streams est LAGO,
+comparée elle aussi.
 
 ## Ce qui a changé par rapport à Link_Stream_Community
 
@@ -101,27 +156,42 @@ réduction au cas statique, de l'adaptateur Mosaic et des métriques de l'articl
 
 ## Résultats (résumé ; détail et analyse dans `docs/resultats.md`)
 
-| scénario Mosaic (5 graines) | piste A (F̃1_LS / NMI_LS) | meilleure baseline | plafond observable |
-|---|---|---|---|
-| partition | **0,52 / 0,38** | Louvain événementiel 0,51 / 0,23 | 0,87 / 0,78 |
-| chevauchement | 0,23 / 0,06 | Louvain 0,38 / 0,07 ; snapshots 0,29 / 0,12 | 0,98 / 0,92 |
-| jitter | 0,18 / 0,04 | Louvain 0,36 / 0,07 ; snapshots 0,28 / 0,11 | 0,98 / 0,94 |
+Les métriques F̃1_LS et NMI_LS ont été validées : recalculées sur les communautés
+LSCPM fournies par Martin, elles retombent sur les médianes publiées dans son
+article.
 
-Sur les données réelles SocioPatterns (section 7.3 de l'article), reconstruites
-à l'identique de celles de Martin, la piste A obtient F̃1_LS = 0,12 à 0,24 sur les
-trois lycées. Elle est derrière Louvain sur le même graphe (0,30 à 0,37) et devant
-LSFALO et LSCPM (≤ 0,08). Elle sépare parfaitement les journées mais pas les classes d'une
-même journée.
+F̃1_LS moyen :
 
-Sans chevauchement, la piste A a la meilleure NMI_LS de toutes les méthodes testées,
-nettement au-dessus du flot de Ricci sur graphe agrégé ou par snapshots, et au même
-niveau que Louvain en F̃1_LS. Avec chevauchement, elle fragmente les communautés dans le temps :
-les arêtes de persistance ont une courbure structurellement faible. Diagnostic et
-pistes dans `docs/resultats.md`.
+| banc | piste A | piste B | Louvain | LAGO | LSCPM | tout en un* |
+|---|---|---|---|---|---|---|
+| instances de l'article (90) | 0,15 | **0,38** | 0,18 | 0,19 | 0,19 | 0,16 |
+| nos instances, partition (5) | **0,52** | 0,41 | 0,51 | 0,44 | 0,06 | 0,25 |
+| nos instances, chevauchement (5) | 0,23 | 0,29 | 0,38 | 0,20 | 0,17 | **0,42** |
+| données réelles (5 jeux) | 0,16 | 0,15 | **0,28** | 0,20 | 0,02 | – |
 
-## Reste à faire (hors piste A)
+\* réponse triviale : tout le monde dans une seule communauté pendant toute la
+durée, comme repère.
 
-* retrouver les paramètres Mosaic de l'article : avec les nôtres, LSFALO plafonne
-  à F̃1_LS ≈ 0,3, loin des scores publiés (voir `docs/resultats.md`) ;
-* identifier les fichiers WC1 et WC2 de l'article (les jeux InVS ne correspondent pas à ses tailles) ;
-* la piste B (courbure d'Ollivier-Ricci temporelle sur les nœuds temporels).
+* Sur le banc de l'article, la piste B est la meilleure méthode, deux fois devant
+  Louvain, LAGO, LSCPM et la piste A. La coupe directe sur la courbure de départ
+  (sans flot) donne le même niveau 10 à 15 fois plus vite, et le choix automatique
+  entre coupe directe et flot monte à 0,43, mais ce choix ne se transpose pas aux
+  données réelles.
+* Sur nos instances en partition, la piste A et Louvain sont devant.
+* Avec chevauchement, aucune méthode ne dépasse la réponse triviale.
+* Sur données réelles, Louvain sur le graphe espace-temps est le meilleur : le
+  graphe construit pour la piste A est une bonne base, mais l'apport de la
+  courbure n'y apparaît pas.
+
+## Limites et pistes
+
+* la coupe produit toujours une partition : une personne ne peut pas être dans
+  deux communautés au même moment ;
+* la piste B ne généralise pas encore aux données réelles ;
+* le flot de la piste B écrase le contraste que la courbure crée au départ ; le
+  choix entre coupe directe et flot selon le bruit est prometteur, mais son seuil
+  est à recalibrer selon le type de données ;
+* NMI_LS est très basse sur la plupart des bancs (une ou deux vraies communautés
+  par instance chez Martin, repères éloignés sur données réelles) : F̃1_LS est la
+  mesure la plus parlante ici.
+
