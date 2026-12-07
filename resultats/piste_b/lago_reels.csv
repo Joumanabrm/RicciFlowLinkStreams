@@ -1,0 +1,6 @@
+banc,instance,phi,graine,methode,lex,omega,nb_detectees,nb_reference,f1_ls,nmi_ls,f1_1a1,ari,q_cm,q_cm_locale,duree_s
+lycees,HSD11,,,lago,MM,15.0,22,12,0.2503,0.0,0.2574,0.0555,0.047,0.7263,52.6
+lycees,HSD12,,,lago,MM,15.0,19,35,0.1699,0.0,0.1207,0.0322,0.0882,0.7827,145.8
+lycees,HSD13,,,lago,MM,15.0,34,45,0.4275,0.1293,0.3616,0.0929,0.0512,0.8342,467.2
+lycees,InVS13,,,lago,MM,15.0,9,50,0.0492,0.0,0.0196,0.0156,0.2202,0.6986,53.4
+lycees,InVS15,,,lago,MM,15.0,37,120,0.1117,0.0,0.0988,0.0537,0.0243,0.7873,502.2

@@ -611,8 +611,8 @@ la piste B (0,414, ou 0,435 avec `coupe="auto"`) et derrière la piste A (0,522)
 Louvain (0,513). En chevauchement, LAGO obtient 0,203 avec plus de 100
 communautés, le plus bas de toutes les méthodes (piste B : 0,289 ; réponse
 triviale : 0,416). Sur HSD11, LAGO obtient 0,250 (22 communautés), juste devant la
-piste A (0,243) et la piste B (0,206). Les autres jeux réels étaient encore en
-cours au moment de la copie.
+piste A (0,243) et la piste B (0,206). Tableau complet sur les données réelles
+ci-dessous.
 
 Lecture : sur le banc de l'article, la piste B fait deux fois mieux que LAGO en
 moyenne, surtout quand les communautés sont bien séparées ; LAGO n'est devant
@@ -620,3 +620,36 @@ qu'à ϕ = 0,6 et 0,7, et de peu. LAGO découpe beaucoup quand les communautés 
 nettes (31 communautés à ϕ = 0,1 pour 1,5 vraies). Sur nos instances et sur
 HSD11, LAGO, la piste A, la piste B et Louvain sont du même ordre : aucune
 méthode n'écrase les autres sur données réelles.
+
+### Données réelles : toutes les méthodes (F̃1_LS, Δ = 600 s)
+
+Repère : classe × jour pour les lycées, service × jour pour les lieux de travail.
+
+| méthode | HSD11 | HSD12 | HSD13 | InVS13 | InVS15 | moyenne |
+|---|---|---|---|---|---|---|
+| Louvain sur le graphe de la piste A | **0,341** | **0,302** | 0,370 | **0,201** | **0,175** | **0,278** |
+| LAGO (ω = 15) | 0,250 | 0,170 | **0,427** | 0,049 | 0,112 | 0,202 |
+| piste A | 0,243 | 0,120 | 0,225 | 0,098 | 0,102 | 0,158 |
+| piste B | 0,206 | 0,161 | 0,126 | 0,127 | 0,125 | 0,149 |
+| LSFALO | 0,043 | 0,025 | 0,032 | 0,046 | 0,027 | 0,035 |
+| LSCPM (k choisi par Q) | 0,029 | 0,014 | 0,017 | 0,021 | 0,013 | 0,019 |
+
+(Louvain sur HSD11 : cases d'une heure, comme la piste A ; les autres valeurs
+viennent de `resultats/sociopatterns/`, `resultats/piste_b/hsd1*_piste_A_B.csv`,
+`resultats/piste_b/invs1*_toutes_methodes.csv` et `resultats/piste_b/lago_reels.csv`)
+
+Lecture : sur données réelles, Louvain appliqué au graphe espace-temps de la
+piste A est le meilleur en moyenne, et LAGO est le meilleur sur HSD13. Les pistes
+A et B sont au même niveau entre elles, devant LSFALO et LSCPM mais derrière
+Louvain et LAGO. Sur ces données, l'apport de la courbure de Ricci n'apparaît pas :
+le graphe espace-temps construit pour la piste A est en revanche une bonne base,
+puisque Louvain l'exploite mieux que toutes les autres méthodes.
+
+## Bilan d'ensemble
+
+| banc | meilleure méthode | piste B |
+|---|---|---|
+| instances de l'article (Martin) | **piste B** (0,38 ; 0,43 avec `coupe="auto"`) | 1re, deux fois LAGO, LSCPM et la piste A |
+| nos instances, partition | piste A (0,52), Louvain (0,51) | 0,41 (0,44 avec `coupe="auto"`), au niveau de LAGO |
+| nos instances, chevauchement | aucune ne bat la réponse triviale (0,42) | 0,29 |
+| données réelles | Louvain (0,28 en moyenne), LAGO sur HSD13 | 0,15, au niveau de la piste A |
