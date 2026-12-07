@@ -418,9 +418,55 @@ Ce qu'on en retient :
   (k = 10 : 0,410) le font en rendant une ou deux communautés. Ce scénario, tel
   qu'il est mesuré par F̃1_LS, ne permet pas de départager les méthodes.
 
-Piste naturelle pour la suite : choisir entre coupe directe et flot selon le
-niveau de bruit (par exemple selon la part d'arêtes de courbure négative au
-départ), puisque chacune gagne dans un régime différent.
+### Choix automatique entre coupe directe et flot (`coupe="auto"`)
+
+Puisque chacune gagne dans un régime différent, la courbure du départ sert
+d'indicateur : **si sa moyenne dépasse −0,545, coupe directe ; sinon, flot
+complet.** Le seuil a été fixé sur les runs 1 à 3 des instances de Martin, puis
+vérifié sur des instances qui n'ont pas servi à le choisir. Script :
+`experiences/piste_b_indicateur.py`, résultats : `resultats/piste_b/piste_b_indicateur.csv`.
+
+| banc | base | coupe directe | **choix automatique** | meilleur des deux (plafond) |
+|---|---|---|---|---|
+| Martin runs 1 à 3 (calibrage) | 0,369 | 0,359 | 0,442 | 0,451 |
+| **Martin runs 4 à 10 (test)** | 0,383 | 0,341 | **0,425** | 0,428 |
+| nos instances, partition | 0,414 | 0,435 | **0,435** | 0,492 |
+| nos instances, chevauchement | 0,289 | 0,318 | **0,318** | 0,331 |
+
+Le choix automatique n'est jamais moins bon que la base et, sur le test, il
+atteint presque le plafond (+11 % par rapport à la base). Par ϕ sur le test :
+0,79 / 0,88 / 0,62 à ϕ = 0,1 / 0,2 / 0,3 (coupe directe choisie), puis identique
+à la base au-delà (flot choisi).
+
+Autres indicateurs essayés : la part d'arêtes de courbure négative marche aussi
+bien sur les instances de Martin (0,422 sur le test) mais se transpose mal à nos
+instances (0,386 en partition, moins que la base) ; la courbure moyenne est donc
+retenue. Limite : le seuil vient d'un seul générateur (Mosaic) ; il est à
+revérifier sur d'autres données avant d'en faire la valeur par défaut.
+
+### Validation des métriques face à l'article
+
+Les F̃1_LS et NMI_LS de notre code, recalculés sur les communautés LSCPM fournies
+par Martin, retombent sur les médianes publiées (figures 7, 8 et 10 de
+l'article). LSCPM k = 3, médiane sur les 10 runs :
+
+| | ϕ = 0,1 | 0,2 | 0,3 | 0,4 | 0,5 | 0,6 |
+|---|---|---|---|---|---|---|
+| F̃1, Δ = 2,1, notre calcul | 0,713 | 0,556 | 0,360 | 0,114 | 0,043 | 0,028 |
+| F̃1, Δ = 2,1, lu sur la figure | ≈ 0,71 | ≈ 0,56 | ≈ 0,35 | ≈ 0,12 | ≈ 0,05 | ≈ 0,03 |
+| NMI, Δ = 2,1, notre calcul | 0,002 | 0,003 | 0,022 | 0,043 | 0,041 | 0,007 |
+| NMI, Δ = 2,1, lu sur la figure | ≈ 0,005 | ≈ 0,008 | ≈ 0,02 | ≈ 0,04 | ≈ 0,04 | ≈ 0,01 |
+
+Même accord à Δ = 0,5 et 1,9, et pour l'évolution selon Δ à ϕ = 0,2 / 0,4 / 0,6
+(figure 10 : 0,15 / 0,32 / 0,39 / 0,43 / 0,46 / 0,50 / 0,56 pour Δ = 0,9 à 2,1,
+contre ≈ 0,17 / 0,3 / 0,4 / 0,42 / 0,47 / 0,52 / 0,55). Les métriques sont donc
+validées, et nos tableaux comparables à l'article. Détail :
+`resultats/piste_b/validation_lscpm_par_k.csv`.
+
+Conséquence : l'article montre LSFALO au niveau de LSCPM k = 3 à Δ = 2,1 (médianes
+≈ 0,71 / 0,53 / 0,35 / 0,12 / 0,05 / 0,06 pour ϕ = 0,1 à 0,6). Les médianes de la
+piste B sont 0,57 / 0,65 / 0,56 / 0,47 / 0,30 / 0,26 : moins bonnes à ϕ = 0,1,
+meilleures dès ϕ = 0,2, et nettement au-delà de ϕ = 0,3.
 
 ### Grille de l'article : instances Mosaic de Martin
 

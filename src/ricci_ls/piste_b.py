@@ -207,10 +207,15 @@ def flot_ricci_b(G, mesures, iterations=15, pas=1.0, tolerance=1e-2,
 
 # ------------------------------------------------------------------ methode complete
 
+# Seuil de coupe="auto" sur la courbure moyenne du depart. Fixe sur les runs 1 a 3
+# des instances Mosaic de l'article, verifie sur les runs 4 a 10 et sur nos
+# instances (experiences/piste_b_indicateur.py, docs/resultats.md).
+SEUIL_AUTO = -0.545
+
 def piste_b(L, representation=None, resolution=None, omega=0.5, k=5.0, alpha=0.5,
             iterations=15, pas=1.0, tolerance=1e-2, regle="modularite",
             sigma=None, tau=None, tau_h=None, min_noeuds=2, garder_courbures=False,
-            verbeux=False, normalisation=None, coupe="poids"):
+            verbeux=False, normalisation=None, coupe="poids", seuil_auto=SEUIL_AUTO):
     """Link stream -> communautes temporelles, avec la mesure de la piste B.
 
     tau_h : horizon impose (sinon k * tau), pour le cas extreme de l'etude de sensibilite.
@@ -220,7 +225,10 @@ def piste_b(L, representation=None, resolution=None, omega=0.5, k=5.0, alpha=0.5
       normalisation="horizon" : courbure divisee par max(d, longueur d'un pas
           d'horizon) au lieu de d (voir calculer_courbures_b) ;
       coupe="courbure" : pas de flot, on coupe directement sur la courbure du
-          depart (longueur de coupe = 1 - kappa), seuil choisi par modularite.
+          depart (longueur de coupe = 1 - kappa), seuil choisi par modularite ;
+      coupe="auto" : coupe directe si la courbure moyenne du depart depasse
+          seuil_auto (structure nette), flot complet sinon (structure bruitee).
+          Le resultat contient alors "choix" : "coupe_directe" ou "flot".
     """
     debut = time.perf_counter()
     G = construire_graphe_evenementiel(L, lam=1.0, resolution=resolution,
@@ -229,8 +237,17 @@ def piste_b(L, representation=None, resolution=None, omega=0.5, k=5.0, alpha=0.5
     appliquer_longueurs(G, omega, ech["sigma"], ech["tau"])
     mesures = mesures_temporelles(G, omega, ech["sigma"], ech["tau"], ech["tau_h"], alpha)
     echelle = longueur(1.0, ech["tau_h"], omega, ech["sigma"], ech["tau"]) if normalisation else None
-    if coupe == "courbure":
-        calculer_courbures_b(G, mesures, echelle=echelle)
+    choix = None
+    if coupe == "auto":
+        H0 = G.copy()
+        calculer_courbures_b(H0, mesures, echelle=echelle)
+        moyenne = float(np.mean([d["courbure"] for _, _, d in H0.edges(data=True)]))
+        choix = "coupe_directe" if moyenne > seuil_auto else "flot"
+        if choix == "coupe_directe":
+            G = H0
+    if coupe == "courbure" or choix == "coupe_directe":
+        if choix is None:
+            calculer_courbures_b(G, mesures, echelle=echelle)
         for x, y, d in G.edges(data=True):
             d["weight"] = 1.0 - d["courbure"]
         historique = []
@@ -248,6 +265,7 @@ def piste_b(L, representation=None, resolution=None, omega=0.5, k=5.0, alpha=0.5
         "coupees": coupees,
         "historique": historique,
         "echelles": ech,
+        "choix": choix,
         "taille_moyenne_support": float(np.mean([len(m) for m in mesures.values()])),
         "duree": time.perf_counter() - debut,
     }

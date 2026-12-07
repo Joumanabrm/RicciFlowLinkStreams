@@ -101,3 +101,15 @@ def test_translation_et_changement_d_echelle():
                 d, f = I[0]
                 m = facteur * (d + f) / 2 + decalage
                 assert groupe_de(r["communautes"], u, m) is not None
+
+
+def test_coupe_auto():
+    # seuil tres bas : toujours la coupe directe ; tres haut : toujours le flot
+    L = charger("exemple_groupes.txt")
+    direct = piste_b(L, coupe="auto", seuil_auto=-10.0)
+    flot = piste_b(L, coupe="auto", seuil_auto=10.0, iterations=3)
+    assert direct["choix"] == "coupe_directe" and direct["historique"] == []
+    assert flot["choix"] == "flot" and len(flot["historique"]) > 0
+    ref = piste_b(L, coupe="courbure")
+    assert sorted(len(C.membres) for C in direct["communautes"]) == \
+        sorted(len(C.membres) for C in ref["communautes"])
