@@ -1,0 +1,1 @@
+HSD11                    LAGO-MM omega=3.0  F1_LS=0.243  NMI_LS=0.000  (86 communautes, 69 s)

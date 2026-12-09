@@ -1,0 +1,32 @@
+Courbure calculee avec 1 processus
+== scenario partition, graine 0
+    plafond_observable     F1_LS=0.871  NMI_LS=0.727  Q_CM=0.080  Q_CM_loc=0.558  (9 communautes, 0 s)
+    piste_A                F1_LS=0.602  NMI_LS=0.436  Q_CM=0.078  Q_CM_loc=0.631  (13 communautes, 16 s)
+    louvain_evenementiel   F1_LS=0.607  NMI_LS=0.367  Q_CM=0.039  Q_CM_loc=0.588  (9 communautes, 0 s)
+    lsfalo                 F1_LS=0.099  NMI_LS=0.000  Q_CM=0.015  Q_CM_loc=0.097  (29 communautes, 1 s)
+    lsfalo_oracle          F1_LS=0.118  NMI_LS=0.000  Q_CM=0.006  Q_CM_loc=0.215  (56 communautes, 0 s)
+    lscpm                  F1_LS=0.046  NMI_LS=0.000  Q_CM=0.010  Q_CM_loc=0.019  (4 communautes, 1 s)
+    lscpm_k3               F1_LS=0.117  NMI_LS=0.000  Q_CM=0.006  Q_CM_loc=0.212  (56 communautes, 0 s)
+    lscpm_k4               F1_LS=0.046  NMI_LS=0.000  Q_CM=0.010  Q_CM_loc=0.019  (4 communautes, 0 s)
+    lscpm_k5               F1_LS=0.000  NMI_LS=0.000  Q_CM=0.000  Q_CM_loc=0.000  (0 communautes, 0 s)
+    lscpm_k6               F1_LS=0.000  NMI_LS=0.000  Q_CM=0.000  Q_CM_loc=0.000  (0 communautes, 0 s)
+    lscpm_k7               F1_LS=0.000  NMI_LS=0.000  Q_CM=0.000  Q_CM_loc=0.000  (0 communautes, 0 s)
+    ricci_agrege           F1_LS=0.374  NMI_LS=0.122  Q_CM=0.527  Q_CM_loc=0.527  (2 communautes, 2 s)
+    ricci_snapshots_10     F1_LS=0.476  NMI_LS=0.187  Q_CM=0.033  Q_CM_loc=0.560  (23 communautes, 3 s)
+
+== Resume (moyenne ± ecart-type sur les graines)
+| scenario | methode | n | f1_ls | nmi_ls | q_cm | q_cm_locale | f1_1a1 | ari | nb_detectees | duree_s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| partition | plafond_observable | 1 | 0.871 | 0.727 | 0.080 | 0.558 | 0.912 | 0.740 | 9.000 | 0.000 |
+| partition | piste_A | 1 | 0.602 | 0.436 | 0.078 | 0.631 | 0.636 | 0.690 | 13.000 | 15.580 |
+| partition | louvain_evenementiel | 1 | 0.607 | 0.366 | 0.039 | 0.588 | 0.550 | 0.691 | 9.000 | 0.040 |
+| partition | lsfalo | 1 | 0.099 | 0.000 | 0.015 | 0.097 | 0.096 | - | 29.000 | 0.560 |
+| partition | lsfalo_oracle | 1 | 0.118 | 0.000 | 0.006 | 0.215 | 0.149 | - | 56.000 | 0.000 |
+| partition | lscpm | 1 | 0.046 | 0.000 | 0.010 | 0.019 | 0.026 | 0.008 | 4.000 | 0.510 |
+| partition | lscpm_k3 | 1 | 0.117 | 0.000 | 0.006 | 0.212 | 0.145 | - | 56.000 | 0.000 |
+| partition | lscpm_k4 | 1 | 0.046 | 0.000 | 0.010 | 0.019 | 0.026 | 0.008 | 4.000 | 0.000 |
+| partition | lscpm_k5 | 1 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| partition | lscpm_k6 | 1 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| partition | lscpm_k7 | 1 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| partition | ricci_agrege | 1 | 0.374 | 0.122 | 0.527 | 0.527 | 0.365 | 0.702 | 2.000 | 1.640 |
+| partition | ricci_snapshots_10 | 1 | 0.475 | 0.187 | 0.033 | 0.560 | 0.429 | 0.502 | 23.000 | 2.600 |

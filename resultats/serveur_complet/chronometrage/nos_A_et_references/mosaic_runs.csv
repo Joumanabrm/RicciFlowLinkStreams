@@ -1,0 +1,14 @@
+nb_detectees,nb_reference,f1_ls,nmi_ls,f1_1a1,ari,nmi_partition,q_cm,q_cm_locale,scenario,graine,nb_liens,communautes_verite,phi_mesure,methode,duree_s,iterations_faites,seuil,graphe_etats,graphe_aretes,graphe_interaction,graphe_persistance,graphe_composantes,lsfalo_couche,lsfalo_cliques,lscpm_k
+9,9,0.8706,0.7269,0.9123,0.7402,0.7656,0.0801,0.5582,partition,0,809,9,0.0766,plafond_observable,0.0,,,,,,,,,,
+13,9,0.6022,0.4359,0.6359,0.6899,0.7609,0.0779,0.6307,partition,0,809,9,0.0766,piste_A,15.58,15,2.0439,335,805,500,305,1,,,
+9,9,0.6069,0.3665,0.5502,0.6906,0.7546,0.039,0.5881,partition,0,809,9,0.0766,louvain_evenementiel,0.04,,,,,,,,,,
+29,9,0.0988,0.0,0.0963,nan,nan,0.0148,0.0968,partition,0,809,9,0.0766,lsfalo,0.56,,,,,,,,1,123,
+56,9,0.1184,0.0,0.149,nan,nan,0.0061,0.2153,partition,0,809,9,0.0766,lsfalo_oracle,0.0,,,,,,,,0,,
+4,9,0.046,0.0,0.0256,0.0081,0.0175,0.0104,0.0193,partition,0,809,9,0.0766,lscpm,0.51,,,,,,,,,,4
+56,9,0.1171,0.0,0.1455,nan,nan,0.0057,0.2124,partition,0,809,9,0.0766,lscpm_k3,0.0,,,,,,,,,,
+4,9,0.046,0.0,0.0256,0.0081,0.0175,0.0104,0.0193,partition,0,809,9,0.0766,lscpm_k4,0.0,,,,,,,,,,
+0,9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,partition,0,809,9,0.0766,lscpm_k5,0.0,,,,,,,,,,
+0,9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,partition,0,809,9,0.0766,lscpm_k6,0.0,,,,,,,,,,
+0,9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,partition,0,809,9,0.0766,lscpm_k7,0.0,,,,,,,,,,
+2,9,0.374,0.1221,0.3653,0.7016,0.7128,0.5271,0.5271,partition,0,809,9,0.0766,ricci_agrege,1.64,,,,,,,,,,
+23,9,0.4755,0.1867,0.4294,0.5016,0.6058,0.0333,0.5599,partition,0,809,9,0.0766,ricci_snapshots_10,2.6,,,,,,,,,,

@@ -688,7 +688,7 @@ Repère : classe × jour pour les lycées, service × jour pour les lieux de tra
 
 | méthode | HSD11 | HSD12 | HSD13 | InVS13 | InVS15 | moyenne |
 |---|---|---|---|---|---|---|
-| Louvain sur le graphe de la piste A | **0,341** | **0,302** | 0,370 | **0,201** | **0,175** | **0,278** |
+| Louvain sur le graphe de la piste A | **0,331** | **0,302** | 0,370 | **0,201** | **0,175** | **0,276** |
 | LAGO (ω = 3) | 0,243 | 0,272 | **0,402** | 0,144 | **0,226** | 0,257 |
 | LAGO (ω = 15) | 0,250 | 0,170 | **0,427** | 0,049 | 0,112 | 0,202 |
 | piste A | 0,243 | 0,120 | 0,225 | 0,098 | 0,102 | 0,158 |
@@ -696,12 +696,12 @@ Repère : classe × jour pour les lycées, service × jour pour les lieux de tra
 | LSFALO | 0,043 | 0,025 | 0,032 | 0,046 | 0,027 | 0,035 |
 | LSCPM (k choisi par Q) | 0,029 | 0,014 | 0,017 | 0,021 | 0,013 | 0,019 |
 
-(Louvain sur HSD11 : cases d'une heure, comme la piste A ; les autres valeurs
-viennent de `resultats/sociopatterns/`, `resultats/piste_b/hsd1*_piste_A_B.csv`,
+(toutes ces valeurs sont confirmées par la relance complète sur le serveur, voir
+plus bas ; elles viennent de `resultats/sociopatterns/`, `resultats/piste_b/hsd1*_piste_A_B.csv`,
 `resultats/piste_b/invs1*_toutes_methodes.csv` et `resultats/piste_b/lago_reels.csv`)
 
 Lecture : sur données réelles, Louvain appliqué au graphe espace-temps de la
-piste A est le meilleur en moyenne (0,28), suivi de près par LAGO avec ω = 3
+piste A est le meilleur en moyenne (0,276), suivi de près par LAGO avec ω = 3
 (0,26), meilleur sur InVS15 ; LAGO avec ω = 15 est le meilleur sur HSD13. Les pistes
 A et B sont au même niveau entre elles, devant LSFALO et LSCPM mais derrière
 Louvain et LAGO. Sur ces données, l'apport de la courbure de Ricci n'apparaît pas :
@@ -721,3 +721,40 @@ En une phrase : la géométrie espace-temps de la piste B améliore nettement la
 piste A sur le banc de l'article, mais LAGO, une fois son lissage réglé, reste la
 meilleure méthode sur les bancs synthétiques, et LAGO comme Louvain font mieux
 que les deux pistes sur données réelles.
+
+## Relance complète sur le serveur et temps de calcul
+
+Toutes les expériences ont été relancées sur le serveur du labo (8 cœurs, 24 Go)
+avec `tout_relancer.sh` : 46 calculs en parallèle, puis un échantillon relancé un
+calcul à la fois pour mesurer les durées. Résultats : `resultats/serveur_complet/`.
+
+**Reproductibilité.** Les scores obtenus sont identiques à ceux des tableaux
+ci-dessus (pistes A et B, Louvain, LSCPM, LAGO, variantes, sur tous les bancs).
+Seule différence : Louvain sur HSD11 donne 0,331, la valeur 0,341 citée plus tôt
+venant d'une exécution antérieure ; le tableau des données réelles est corrigé.
+
+**Temps de calcul, un calcul à la fois** (`resultats/serveur_complet/chronometrage/`) :
+
+| méthode | instance de Martin (moyenne de 4) | une de nos instances (partition) | HSD11 (lycée, 4 jours) |
+|---|---|---|---|
+| Louvain sur le graphe de la piste A | 0,1 s | 0,04 s | 0,6 s |
+| LSCPM (k choisi par Q) | – | 0,5 s | 1,2 s |
+| LSFALO | – | 0,6 s | 78 s |
+| LAGO | ≈ 1 s* | 1,9 s | 69 s |
+| Ricci sur le graphe agrégé | – | 1,6 s | 64 s |
+| Ricci par snapshots | – | 2,6 s | 65 s |
+| piste B, coupe directe | ≈ 1 s* | 2,6 s | – |
+| piste B | 4,5 s | 5,7 s | 145 s |
+| piste A | 18,6 s | 15,6 s | 402 s |
+
+\* mesuré pendant la phase en parallèle (LAGO : 0,7 s par instance de Martin ;
+coupe directe : 3 s lors des tests de variantes).
+
+Lecture : les deux pistes sont les méthodes les plus lentes, parce qu'elles
+résolvent un transport optimal par arête à chaque itération du flot. La piste B
+est 2,5 à 4 fois plus rapide que la piste A (ses mesures, calculées une seule
+fois, ont un support plus petit), et sa coupe directe sans flot l'est encore
+davantage. Louvain et LSCPM restent sous la seconde. Les durées citées plus haut
+dans ce document (jusqu'à plusieurs minutes par instance) étaient mesurées avec
+plusieurs calculs en même temps, parfois sur une machine moins puissante : elles
+surestiment les temps réels.

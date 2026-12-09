@@ -169,6 +169,11 @@ F̃1_LS moyen :
 | nos instances, chevauchement (5) | 0,23 | 0,29 | 0,38 | **0,46** | 0,17 | 0,42 |
 | données réelles (5 jeux) | 0,16 | 0,15 | **0,28** | 0,26 | 0,02 | – |
 
+Temps de calcul sur HSD11, un calcul à la fois sur le serveur (8 cœurs) :
+Louvain 0,6 s, LSCPM 1,2 s, LAGO 69 s, LSFALO 78 s, piste B 145 s, piste A 402 s.
+Toutes les expériences se relancent avec `bash tout_relancer.sh` (voir l'en-tête
+du script) ; la relance complète redonne les mêmes scores.
+
 \* réponse triviale : tout le monde dans une seule communauté pendant toute la
 durée, comme repère. LAGO : ω = 10 sur les instances de l'article et en
 partition, 50 avec chevauchement, 3 sur données réelles (avec son réglage par

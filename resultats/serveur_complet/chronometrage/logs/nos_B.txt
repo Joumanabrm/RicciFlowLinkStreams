@@ -1,0 +1,1 @@
+    partition     g0 piste_B          F1_LS=0.389  NMI_LS=0.259  (6 communautes, 6 s)

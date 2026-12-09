@@ -1,0 +1,2 @@
+nb_detectees,nb_reference,f1_ls,nmi_ls,f1_1a1,ari,nmi_partition,q_cm,q_cm_locale,scenario,graine,methode,duree_s,lscpm_k,parametre,valeur
+6,9,0.3886,0.259,0.5109,0.5394,0.5839,0.319,0.4252,partition,0,piste_B,5.7,,,
