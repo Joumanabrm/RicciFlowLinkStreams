@@ -33,12 +33,13 @@ sys.path.insert(0, os.path.join(RACINE, "src"))
 sys.path.insert(0, os.path.join(RACINE, "experiences"))
 
 from ricci_ls.metriques import evaluer                                   # noqa: E402
+from ricci_ls.metriques import modularite_ls_cm                          # noqa: E402
 from ricci_ls.modularite_longitudinale import (                          # noqa: E402
-    modularite_longitudinale, regle_longitudinale, sonde_forme)
+    modularite_longitudinale, regle_longitudinale, regle_par_critere, sonde_forme)
 from ricci_ls.pipeline import piste_a                                    # noqa: E402
 from ricci_ls.piste_b import piste_b                                     # noqa: E402
 
-COLONNES = ["banc", "instance", "phi", "graine", "methode", "omega", "choix", "nb_detectees",
+COLONNES = ["banc", "instance", "phi", "graine", "methode", "critere", "omega", "choix", "nb_detectees",
             "nb_reference", "f1_ls", "nmi_ls", "q_cm", "l_mod", "duree_s"]
 
 
@@ -101,10 +102,16 @@ def lscpm_martin(inst, critere):
     return meilleur[0] or [], f"Delta={meilleur[1]} k={meilleur[2]}"
 
 
-def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None):
+def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None, nom_critere="lmod"):
     L, pas, o = inst["L"], inst["pas"], inst["origine"]
-    critere = lambda c: modularite_longitudinale(L, c, pas, lex=lex, omega=omega, origine=o)   # noqa: E731
-    regle = regle_longitudinale(L, pas, lex=lex, omega=omega, origine=o)
+    if nom_critere == "qcm":
+        # Q_LS^CM de l'article de l'encadrant, calculee sur le meme link stream
+        # Delta-transforme que pour l'evaluation ; pas de parametre omega
+        critere = lambda c: modularite_ls_cm(inst["LD"], c)   # noqa: E731
+        regle = regle_par_critere(critere, nom="q_ls_cm")
+    else:
+        critere = lambda c: modularite_longitudinale(L, c, pas, lex=lex, omega=omega, origine=o)   # noqa: E731
+        regle = regle_longitudinale(L, pas, lex=lex, omega=omega, origine=o)
     if "piste_A" in liste:
         pa = {**inst["pa"], "regle": regle}
         nom = "piste_A"
@@ -144,6 +151,10 @@ def main():
     ap.add_argument("--jeux", nargs="+", default=["HSD11", "HSD12", "HSD13", "InVS13", "InVS15"])
     ap.add_argument("--omega", type=float, default=2.0, help="lissage, le meme pour toutes les methodes")
     ap.add_argument("--lex", default="MM", choices=["MM", "JM", "CM"])
+    ap.add_argument("--critere", default="lmod", choices=["lmod", "qcm"],
+                    help="lmod : modularite longitudinale (omega, lex) ; qcm : Q_LS^CM de "
+                         "l'article de l'encadrant (pas d'omega ; LAGO reste lance avec "
+                         "--lex et --omega)")
     ap.add_argument("--methodes", nargs="+", default=["piste_A", "piste_B", "lscpm", "lago"])
     ap.add_argument("--forme-normalisee", type=float, default=None, metavar="LAMBDA",
                     help="piste A avec d = lam*cS + (1-lam)|dt|/|T| (forme normalisee de "
@@ -157,7 +168,9 @@ def main():
         sonde_forme()
         return
     os.makedirs(args.sortie, exist_ok=True)
-    chemin = os.path.join(args.sortie, f"modularite_commune_{args.banc}_omega{args.omega:g}.csv")
+    nom = (f"qcm_lago{args.lex}_omega{args.omega:g}" if args.critere == "qcm"
+           else f"omega{args.omega:g}")
+    chemin = os.path.join(args.sortie, f"modularite_commune_{args.banc}_{nom}.csv")
     fait = set()
     if os.path.exists(chemin):
         with open(chemin, encoding="utf-8") as f:
@@ -178,12 +191,16 @@ def main():
             continue
         t0 = time.perf_counter()
         for methode, comms, choix in methodes(inst, args.omega, args.lex, a_faire, args.forme_convexe,
-                                              args.forme_normalisee):
+                                              args.forme_normalisee, args.critere):
             e = evaluer(comms, inst["V"], inst["LD"])
-            lm = modularite_longitudinale(inst["L"], comms, inst["pas"], lex=args.lex,
-                                          omega=args.omega, origine=inst["origine"])
+            try:
+                lm = modularite_longitudinale(inst["L"], comms, inst["pas"], lex=args.lex,
+                                              omega=args.omega, origine=inst["origine"])
+            except (ImportError, ValueError):
+                lm = float("nan")     # dcd-lago absent, ou aucune communaute
             ligne = {**e, "banc": inst["banc"], "instance": inst["instance"], "phi": inst["phi"],
-                     "graine": inst["graine"], "methode": methode, "omega": args.omega,
+                     "graine": inst["graine"], "methode": methode, "critere": args.critere,
+                     "omega": args.omega,
                      "choix": choix, "l_mod": lm, "duree_s": time.perf_counter() - t0}
             ligne = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in ligne.items()}
             neuf = not os.path.exists(chemin)

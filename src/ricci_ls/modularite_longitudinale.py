@@ -152,3 +152,30 @@ def regle_longitudinale(L, pas, lex="MM", omega=2.0, min_noeuds=2, nb_candidats=
 
     seuil.__name__ = f"modularite_longitudinale_{lex}_omega{omega:g}"
     return seuil
+
+
+def regle_par_critere(critere, min_noeuds=2, nb_candidats=40, nom="critere"):
+    """Regle de coupe generique : le seuil dont les communautes temporelles
+    maximisent critere(communautes) (par exemple Q_LS^CM de l'article de
+    l'encadrant). Memes seuils candidats que regle_longitudinale."""
+    import numpy as np
+    from .chirurgie import couper, vers_communautes
+
+    def seuil(G):
+        w = np.array([d["weight"] for _, _, d in G.edges(data=True)])
+        candidats = np.unique(np.quantile(w, np.linspace(0.5, 1.0, nb_candidats)))
+        meilleur, meilleure_q = float(w.max()), -float("inf")
+        for s in candidats:
+            H, _ = couper(G, s)
+            comms = vers_communautes(H, min_noeuds=min_noeuds)
+            if not comms:
+                continue
+            q = critere(comms)
+            if q == q and q > meilleure_q:
+                meilleur, meilleure_q = float(s), q
+        if meilleure_q == -float("inf"):
+            raise ValueError("Critere incalculable pour tous les seuils candidats")
+        return meilleur
+
+    seuil.__name__ = nom
+    return seuil
