@@ -1,0 +1,177 @@
+"""Comparaison avec un critere commun : la modularite longitudinale.
+
+Demande de Martin : toutes les methodes font leurs choix avec la meme modularite
+longitudinale (Brabant et al. 2025), puis on compare.
+
+  piste A, piste B : seuil de coupe = celui qui maximise la modularite longitudinale
+                     (au lieu de la modularite de Newman sur le graphe espace-temps) ;
+  LSCPM            : k (et, sur les instances de Martin, Delta) choisi par la
+                     modularite longitudinale (au lieu de Q_LS^CM) ;
+  LAGO             : inchange, il optimise deja cette modularite ; il est lance
+                     avec le meme omega que le critere.
+
+Un seul omega pour toutes les methodes, fixe sans regarder la verite terrain
+(--omega). On garde F1_LS et NMI_LS face a la verite terrain pour comparer, et on
+ajoute la valeur de modularite longitudinale obtenue par chaque methode.
+
+Necessite dcd-lago. D'abord verifier la conversion de nos communautes :
+    python experiences/modularite_commune.py --sonde
+Puis :
+    python experiences/modularite_commune.py --banc martin --donnees <dossier MOSAIC> --omega 2
+    python experiences/modularite_commune.py --banc nos --omega 2
+    python experiences/modularite_commune.py --banc reels --jeux HSD11 --omega 15
+"""
+
+import argparse
+import csv
+import os
+import sys
+import time
+
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RACINE, "src"))
+sys.path.insert(0, os.path.join(RACINE, "experiences"))
+
+from ricci_ls.metriques import evaluer                                   # noqa: E402
+from ricci_ls.modularite_longitudinale import (                          # noqa: E402
+    modularite_longitudinale, regle_longitudinale, sonde_forme)
+from ricci_ls.pipeline import piste_a                                    # noqa: E402
+from ricci_ls.piste_b import piste_b                                     # noqa: E402
+
+COLONNES = ["banc", "instance", "phi", "graine", "methode", "omega", "choix", "nb_detectees",
+            "nb_reference", "f1_ls", "nmi_ls", "q_cm", "l_mod", "duree_s"]
+
+
+# ------------------------------------------------------------------ bancs
+
+def banc_martin(dossier):
+    import mosaic_martin as mm
+    from ricci_ls.mosaic_martin import charger_instance, lister_instances
+    for dos in lister_instances(dossier):
+        L, V, i = charger_instance(dos)
+        yield dict(banc="martin", instance=i["instance"], phi=i["phi"], graine=i["run"], L=L, V=V,
+                   LD=L.delta_transformation(mm.DELTA_EVAL), pas=1.0, origine=0.0,
+                   pa=mm.PISTE_A, pb=mm.PISTE_B, dossier=dos)
+
+
+def banc_nos():
+    from mosaic_piste_a import DELTA_LSFALO, PISTE_A, SCENARIOS
+    from piste_b_mosaic import DELTA_EVAL, PISTE_B
+    from ricci_ls.mosaic import generer_mosaic
+    for sc in ["partition", "chevauchement"]:
+        for g in range(5):
+            L, V, _, _ = generer_mosaic(seed=g, nodes=60, t_end=60.0, **SCENARIOS[sc])
+            yield dict(banc="nos_" + sc, instance=f"{sc}_g{g}", phi=None, graine=g, L=L, V=V,
+                       LD=L.delta_transformation(DELTA_EVAL), pas=0.1, origine=0.0,
+                       pa=PISTE_A, pb=PISTE_B, L_lscpm=L.delta_transformation(DELTA_LSFALO),
+                       echelle_lscpm=100)
+
+
+def banc_reels(jeux, donnees):
+    from ricci_ls.sociopatterns import construire_jeu
+    d = 3600.0      # memes reglages que sociopatterns_reels.py
+    for jeu in jeux:
+        L, V, infos = construire_jeu(jeu, donnees)
+        yield dict(banc="reels", instance=jeu, phi=None, graine=None, L=L, V=V, LD=L, pas=20.0,
+                   origine=infos["origine"],
+                   pa=dict(representation="cases", resolution=d, lam=1 / d, p=2, iterations=15),
+                   pb=dict(representation="cases", resolution=d, omega=0.5, k=5.0, iterations=15),
+                   L_lscpm=L, echelle_lscpm=1)
+
+
+# ------------------------------------------------------------------ methodes
+
+def lscpm_martin(inst, critere):
+    """Communautes LSCPM de Martin : (Delta, k) choisis par le critere commun."""
+    from ricci_ls.mosaic_martin import lire_communautes
+    nom, meilleur = inst["instance"], (None, None, None, -float("inf"))
+    for i in range(11):
+        d = f"{0.1 + 0.2 * i:.1f}"
+        for k in range(3, 8):
+            f = os.path.join(inst["dossier"], f"{nom}_Delta_{d}_LSCPM_k{k}_communities.txt")
+            comms = lire_communautes(f) if os.path.exists(f) else []
+            if comms:
+                q = critere(comms)
+                if q == q and q > meilleur[3]:
+                    meilleur = (comms, d, k, q)
+    return meilleur[0] or [], f"Delta={meilleur[1]} k={meilleur[2]}"
+
+
+def methodes(inst, omega, lex, liste):
+    L, pas, o = inst["L"], inst["pas"], inst["origine"]
+    critere = lambda c: modularite_longitudinale(L, c, pas, lex=lex, omega=omega, origine=o)   # noqa: E731
+    regle = regle_longitudinale(L, pas, lex=lex, omega=omega, origine=o)
+    if "piste_A" in liste:
+        r = piste_a(L, **{**inst["pa"], "regle": regle})
+        yield "piste_A", r["communautes"], f"seuil={r['seuil']:.4g}"
+    if "piste_B" in liste:
+        r = piste_b(L, **{**inst["pb"], "regle": regle})
+        yield "piste_B", r["communautes"], f"seuil={r['seuil']:.4g}"
+    if "lscpm" in liste:
+        if inst["banc"] == "martin":
+            comms, choix = lscpm_martin(inst, critere)
+            yield "lscpm", comms, choix
+        else:
+            from ricci_ls.lscpm import lscpm_meilleur_k
+            r = lscpm_meilleur_k(inst["L_lscpm"], echelle=inst["echelle_lscpm"], critere=critere)
+            yield "lscpm", r["communautes"], f"k={r['k']}"
+    if "lago" in liste:
+        from lago_comparaison import lancer_lago, vers_communautes
+        from ricci_ls.modularite_longitudinale import liens_entiers
+        modules, _ = lancer_lago(liens_entiers(L, pas, o), lex=lex, omega=omega)
+        yield "lago", vers_communautes(modules, pas, o), ""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sonde", action="store_true")
+    ap.add_argument("--banc", choices=["martin", "nos", "reels"])
+    ap.add_argument("--donnees", default=None)
+    ap.add_argument("--jeux", nargs="+", default=["HSD11", "HSD12", "HSD13", "InVS13", "InVS15"])
+    ap.add_argument("--omega", type=float, default=2.0, help="lissage, le meme pour toutes les methodes")
+    ap.add_argument("--lex", default="MM", choices=["MM", "JM", "CM"])
+    ap.add_argument("--methodes", nargs="+", default=["piste_A", "piste_B", "lscpm", "lago"])
+    ap.add_argument("--sortie", default=os.path.join(RACINE, "sorties", "resultats"))
+    args = ap.parse_args()
+    if args.sonde:
+        sonde_forme()
+        return
+    os.makedirs(args.sortie, exist_ok=True)
+    chemin = os.path.join(args.sortie, f"modularite_commune_{args.banc}_omega{args.omega:g}.csv")
+    fait = set()
+    if os.path.exists(chemin):
+        with open(chemin, encoding="utf-8") as f:
+            fait = {(l["instance"], l["methode"]) for l in csv.DictReader(f)}
+    if args.banc == "martin":
+        source = banc_martin(args.donnees)
+    elif args.banc == "nos":
+        source = banc_nos()
+    else:
+        source = banc_reels(args.jeux, args.donnees or os.path.join(RACINE, "donnees", "sociopatterns"))
+
+    for inst in source:
+        a_faire = [m for m in args.methodes if (inst["instance"], m) not in fait]
+        if not a_faire:
+            continue
+        t0 = time.perf_counter()
+        for methode, comms, choix in methodes(inst, args.omega, args.lex, a_faire):
+            e = evaluer(comms, inst["V"], inst["LD"])
+            lm = modularite_longitudinale(inst["L"], comms, inst["pas"], lex=args.lex,
+                                          omega=args.omega, origine=inst["origine"])
+            ligne = {**e, "banc": inst["banc"], "instance": inst["instance"], "phi": inst["phi"],
+                     "graine": inst["graine"], "methode": methode, "omega": args.omega,
+                     "choix": choix, "l_mod": lm, "duree_s": time.perf_counter() - t0}
+            ligne = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in ligne.items()}
+            neuf = not os.path.exists(chemin)
+            with open(chemin, "a", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=COLONNES, extrasaction="ignore")
+                if neuf:
+                    w.writeheader()
+                w.writerow(ligne)
+            print(f"{inst['instance']:<24} {methode:<8} F1_LS={e['f1_ls']:.3f}  L-mod={lm:.4f}  "
+                  f"({e['nb_detectees']} communautes, {choix}, {ligne['duree_s']:.0f} s)", flush=True)
+            t0 = time.perf_counter()
+
+
+if __name__ == "__main__":
+    main()

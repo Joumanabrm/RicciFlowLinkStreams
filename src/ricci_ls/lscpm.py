@@ -87,8 +87,11 @@ def lscpm(L, k=3, echelle=1):
     return lire_communautes(sortie, echelle, t0, prefixe=f"lscpm{k}_")
 
 
-def lscpm_meilleur_k(L, ks=(3, 4, 5, 6, 7), echelle=1, verite=None):
+def lscpm_meilleur_k(L, ks=(3, 4, 5, 6, 7), echelle=1, verite=None, critere=None):
     """Lance LSCPM pour chaque k et choisit k sans verite terrain (max de Q_LS^CM).
+
+    critere : fonction communautes -> score, a la place de Q_LS^CM (par exemple
+    la modularite longitudinale, pour un critere commun a toutes les methodes).
 
     Renvoie {"communautes", "k", "par_k": {k: communautes}, "Q_par_k": {k: Q}}.
     L'article compare LSCPM pour chaque k ; on garde aussi le choix par Q pour
@@ -97,6 +100,11 @@ def lscpm_meilleur_k(L, ks=(3, 4, 5, 6, 7), echelle=1, verite=None):
     par_k, Q = {}, {}
     for k in ks:
         par_k[k] = lscpm(L, k, echelle)
-        Q[k] = modularite_ls_cm(L, par_k[k]) if par_k[k] else float("-inf")
+        if not par_k[k]:
+            Q[k] = float("-inf")
+        else:
+            Q[k] = critere(par_k[k]) if critere else modularite_ls_cm(L, par_k[k])
+            if Q[k] != Q[k]:            # nan
+                Q[k] = float("-inf")
     meilleur = max(ks, key=lambda k: Q[k])
     return {"communautes": par_k[meilleur], "k": meilleur, "par_k": par_k, "Q_par_k": Q}
