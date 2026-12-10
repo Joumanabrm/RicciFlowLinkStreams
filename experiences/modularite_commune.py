@@ -44,10 +44,12 @@ COLONNES = ["banc", "instance", "phi", "graine", "methode", "omega", "choix", "n
 
 # ------------------------------------------------------------------ bancs
 
-def banc_martin(dossier):
+def banc_martin(dossier, phis=None):
     import mosaic_martin as mm
     from ricci_ls.mosaic_martin import charger_instance, lister_instances
     for dos in lister_instances(dossier):
+        if phis and not any(f"_phi{p}_" in os.path.basename(dos) for p in phis):
+            continue
         L, V, i = charger_instance(dos)
         yield dict(banc="martin", instance=i["instance"], phi=i["phi"], graine=i["run"], L=L, V=V,
                    LD=L.delta_transformation(mm.DELTA_EVAL), pas=1.0, origine=0.0,
@@ -127,6 +129,7 @@ def main():
     ap.add_argument("--sonde", action="store_true")
     ap.add_argument("--banc", choices=["martin", "nos", "reels"])
     ap.add_argument("--donnees", default=None)
+    ap.add_argument("--phis", nargs="+", default=None, help="instances de Martin : ex. 0p1 0p2")
     ap.add_argument("--jeux", nargs="+", default=["HSD11", "HSD12", "HSD13", "InVS13", "InVS15"])
     ap.add_argument("--omega", type=float, default=2.0, help="lissage, le meme pour toutes les methodes")
     ap.add_argument("--lex", default="MM", choices=["MM", "JM", "CM"])
@@ -143,7 +146,7 @@ def main():
         with open(chemin, encoding="utf-8") as f:
             fait = {(l["instance"], l["methode"]) for l in csv.DictReader(f)}
     if args.banc == "martin":
-        source = banc_martin(args.donnees)
+        source = banc_martin(args.donnees, args.phis)
     elif args.banc == "nos":
         source = banc_nos()
     else:
