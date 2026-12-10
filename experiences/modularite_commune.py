@@ -74,8 +74,10 @@ def banc_reels(jeux, donnees):
     d = 3600.0      # memes reglages que sociopatterns_reels.py
     for jeu in jeux:
         L, V, infos = construire_jeu(jeu, donnees)
+        # L est deja decale pour commencer a 0 : l'origine des temps est L.T[0], et non
+        # infos["origine"] (date absolue du jeu, deja retiree par construire_jeu)
         yield dict(banc="reels", instance=jeu, phi=None, graine=None, L=L, V=V, LD=L, pas=20.0,
-                   origine=infos["origine"],
+                   origine=L.T[0],
                    pa=dict(representation="cases", resolution=d, lam=1 / d, p=2, iterations=15),
                    pb=dict(representation="cases", resolution=d, omega=0.5, k=5.0, iterations=15),
                    L_lscpm=L, echelle_lscpm=1)

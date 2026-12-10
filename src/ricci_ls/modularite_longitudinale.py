@@ -29,7 +29,7 @@ def liens_entiers(L, pas, origine=None):
     return sorted(vus, key=lambda x: (x[2], x[0], x[1]))
 
 
-def noeuds_temporels(communautes, pas, origine, t_max):
+def noeuds_temporels(communautes, pas, origine, t_min, t_max):
     """{etiquette: {(u, t)}} : instants entiers t avec origine + t*pas dans [a, b)
     pour chaque intervalle [a, b] (l'instant arrondi si a == b)."""
     modules = {}
@@ -43,7 +43,7 @@ def noeuds_temporels(communautes, pas, origine, t_max):
                     debut = math.ceil((a - origine) / pas - 1e-9)
                     fin = math.ceil((b - origine) / pas - 1e-9)      # exclu
                     ts = range(debut, max(fin, debut + 1))
-                membres.update((u, t) for t in ts if 0 <= t <= t_max)
+                membres.update((u, t) for t in ts if t_min <= t <= t_max)
         if membres:
             modules[k] = membres
     return modules
@@ -82,10 +82,15 @@ def modularite_longitudinale(L, communautes, pas, lex="MM", omega=2.0, origine=N
     liens = liens_entiers(L, pas, o)
     if not liens or not communautes:
         return float("nan")
+    t_min = min(t for _, _, t in liens)
     t_max = max(t for _, _, t in liens)
-    modules = noeuds_temporels(communautes, pas, o, t_max)
+    modules = noeuds_temporels(communautes, pas, o, t_min, t_max)
     if not modules:
-        return float("nan")
+        # des communautes non vides qui ne tombent sur aucun instant du link stream :
+        # c'est une erreur d'origine ou de pas, pas un resultat
+        raise ValueError(f"Aucun noeud temporel des communautes ne tombe dans les instants "
+                         f"[{t_min}, {t_max}] du link stream (origine={o}, pas={pas}) : "
+                         f"verifier l'origine des temps")
     ls = LagoLS()
     ls.add_links(liens)
     r = longitudinal_modularity(ls, _timemodules(modules), lex=lex, omega=omega)
@@ -141,6 +146,8 @@ def regle_longitudinale(L, pas, lex="MM", omega=2.0, min_noeuds=2, nb_candidats=
             q = modularite_longitudinale(L, comms, pas, lex=lex, omega=omega, origine=origine)
             if q == q and q > meilleure_q:       # q == q : ecarte nan
                 meilleur, meilleure_q = float(s), q
+        if meilleure_q == -float("inf"):
+            raise ValueError("Modularite longitudinale incalculable pour tous les seuils candidats")
         return meilleur
 
     seuil.__name__ = f"modularite_longitudinale_{lex}_omega{omega:g}"
