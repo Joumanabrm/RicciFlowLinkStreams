@@ -763,3 +763,83 @@ davantage. Louvain et LSCPM restent sous la seconde. Les durées citées plus ha
 dans ce document (jusqu'à plusieurs minutes par instance) étaient mesurées avec
 plusieurs calculs en même temps, parfois sur une machine moins puissante : elles
 surestiment les temps réels.
+
+## Critère commun : la modularité longitudinale (résultats partiels)
+
+Demande de l'encadrant : toutes les méthodes font leurs choix avec la même
+modularité longitudinale (Brabant et al. 2025), avec le même lissage ω_L
+(`experiences/modularite_commune.py`). Pistes A et B : seuil de coupe qui
+maximise cette modularité (au lieu de la modularité de Newman du graphe
+événementiel). LSCPM : k et Δ choisis par cette modularité. LAGO : lancé avec le
+même ω_L. Les pistes A et B gardent leur distance d'origine (piste A :
+c_S + λ'|Δt|, λ' = 1/δ). Résultats : `resultats/modularite_commune/`.
+
+HSD12 et HSD13 manquent : une erreur d'origine des temps (corrigée dans le
+commit 3d4e01d) rendait la modularité incalculable sur ces deux jeux ; ils sont
+en cours de relance.
+
+### Instances de l'article (90 instances, F̃1_LS moyen)
+
+| méthode | ω_L = 2 | ω_L = 10 | ω_L = 50 | rappel : règle de Newman |
+|---|---|---|---|---|
+| piste A | 0,502 | 0,632 | **0,645** | 0,149 |
+| piste B | **0,556** | 0,613 | **0,646** | 0,379 |
+| LAGO | 0,186 | 0,619 | 0,619 | – |
+| LSCPM | 0,018 | 0,010 | 0,008 | 0,193 (k par Q_CM, Δ = 2,1) |
+| *réponse triviale* | *0,160* | | | |
+
+Par ϕ (ω_L = 50) :
+
+| ϕ | 0,1 | 0,2 | 0,3 | 0,4 | 0,5 | 0,6 | 0,7 | 0,8 | 0,9 |
+|---|---|---|---|---|---|---|---|---|---|
+| piste A | 0,819 | 0,926 | 0,916 | 0,811 | 0,717 | 0,586 | **0,448** | **0,386** | **0,198** |
+| piste B | 0,784 | **0,944** | **0,965** | 0,909 | **0,787** | **0,611** | 0,405 | 0,247 | 0,160 |
+| LAGO | **0,882** | 0,935 | 0,943 | **0,909** | 0,626 | 0,579 | 0,347 | 0,216 | 0,138 |
+
+### Nos instances (5 graines, F̃1_LS moyen)
+
+| méthode | partition ω_L = 2 | 10 | 50 | chevauchement ω_L = 2 | 10 | 50 |
+|---|---|---|---|---|---|---|
+| piste A | **0,578** | **0,549** | 0,335 | 0,175 | 0,378 | 0,456 |
+| piste B | 0,399 | 0,412 | 0,360 | **0,321** | **0,391** | 0,419 |
+| LAGO | 0,440 | 0,547 | **0,464** | 0,203 | 0,357 | **0,458** |
+| LSCPM | 0,073 | 0,016 | 0,016 | 0,137 | 0,070 | 0,020 |
+
+(réponse triviale : 0,247 en partition, 0,416 avec chevauchement ; à ω_L = 50
+avec chevauchement, la piste A et LAGO ne rendent qu'une communauté)
+
+### Données réelles disponibles (F̃1_LS)
+
+| méthode | HSD11 ω_L = 3 | InVS13 | InVS15 | HSD11 ω_L = 15 | InVS13 | InVS15 |
+|---|---|---|---|---|---|---|
+| piste A | 0,167 | 0,038 | 0,020 | 0,054 | 0,038 | 0,020 |
+| piste B | 0,044 | 0,037 | 0,021 | 0,044 | 0,038 | 0,020 |
+| LAGO | **0,300** | 0,037 | **0,079** | 0,068 | 0,008 | 0,018 |
+| LSCPM | 0,084 | **0,050** | 0,063 | **0,084** | **0,050** | 0,013 |
+
+### Lecture
+
+* **Le choix du seuil comptait plus que la formule de courbure.** Avec la
+  modularité longitudinale, la piste A passe de 0,15 à 0,50-0,65 sur les
+  instances de l'article et ne découpe plus en 15 à 37 morceaux (2 à 9
+  communautés). La piste B passe de 0,38 à 0,56-0,65. Le défaut principal
+  relevé jusqu'ici (le morcellement de la piste A) venait donc de la modularité
+  de Newman du graphe événementiel, et non de la courbure.
+* **Avec un critère commun, les pistes A et B rejoignent LAGO** sur les instances
+  de l'article (0,645 et 0,646 contre 0,619 à ω_L = 50) : la piste B obtient un
+  score au moins égal à celui de LAGO sur 77 % des instances. Avec ω_L = 2, LAGO
+  reste à 0,19 alors que les deux pistes dépassent 0,50 : à lissage faible, la
+  sélection par modularité longitudinale réussit mieux aux pistes qu'à LAGO.
+* **LSCPM s'effondre avec ce critère** (0,01 à 0,02) : la modularité
+  longitudinale lui fait choisir des Δ et des k qui donnent de très petites
+  communautés.
+* **Sur les données réelles disponibles, rien ne change** : les deux pistes
+  restent faibles (elles rendent de 1 à 17 communautés pour 12 à 120 repères) et
+  LAGO est le meilleur sur HSD11 avec ω_L = 3.
+* **La modularité longitudinale obtenue n'est pas alignée avec la vérité
+  terrain** : LAGO a toujours la valeur la plus haute (il l'optimise), alors que
+  les pistes ont un meilleur F̃1_LS sur une partie des instances. Elle reste un
+  critère de sélection, pas une mesure de qualité.
+* **ω_L pèse beaucoup** sur tous les résultats (par exemple LAGO : 0,19 à 0,62),
+  et il n'existe pas de règle pour le fixer sans vérité terrain : les trois
+  valeurs sont rapportées plutôt que la meilleure.
