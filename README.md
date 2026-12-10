@@ -7,15 +7,29 @@ Deux façons d'utiliser la courbure d'Ollivier-Ricci pour trouver des communaut�
 dans un link stream, c'est-à-dire des groupes de personnes sur des intervalles de
 temps :
 
-* **piste A** : le link stream est transformé en graphe espace-temps (une personne
-  dans une tranche de temps = un nœud, reliés par les contacts et par la
-  continuité d'une personne dans le temps), puis on y applique la courbure de
-  Ricci classique, le flot et une coupe ;
+* **piste A** : le link stream est représenté par un graphe événementiel (graphe
+  espace-temps) dont les sommets sont des états temporels (personne, instant),
+  reliés par les contacts et par la continuité d'une personne dans le temps ; on
+  y applique la courbure de Ricci classique, le flot et une coupe. Dans les
+  expériences, les instants sont regroupés en tranches (représentation « cases »),
+  mais un état n'existe que là où la personne est active : ce n'est pas un graphe
+  agrégé ;
 * **piste B** : mêmes nœuds, mêmes arêtes, même flot, mais une géométrie
   espace-temps. La longueur d'une arête mélange distance dans le réseau et écart
   de temps, D = ω ln(1 + d_S/σ) + (1 − ω) ln(1 + |Δt|/τ), et l'entourage d'un nœud
   (u, t) est tourné vers son avenir proche : les contacts de u dans [t, t + τ_h],
   pondérés par e^(−D).
+
+**Choix du seuil de coupe.** Dans tous les résultats actuels, le seuil des pistes
+A et B est celui qui maximise la modularité de Newman du graphe événementiel
+(règle de Ni et al. 2019). Une version où le seuil maximise la modularité
+longitudinale (Brabant et al. 2025), commune à toutes les méthodes, est en cours
+(`experiences/modularite_commune.py`).
+
+**Deux paramètres notés ω.** Le ω de la piste B pondère espace et temps dans la
+distance D (0 < ω < 1). Le ω de LAGO et de la modularité longitudinale est un
+lissage dans le temps, compté en pas de temps. Ce sont deux paramètres sans
+rapport.
 
 Le dépôt repart de :
 

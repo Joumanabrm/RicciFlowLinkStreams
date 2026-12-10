@@ -280,12 +280,13 @@ nos paramètres Mosaic. LSCPM est maintenant inclus dans `experiences/mosaic_pis
 * accélérer le transport optimal (POT, parallélisation par arête) : c'est
   l'essentiel du temps de calcul.
 
-## Piste B : premiers résultats (non poussé)
+## Piste B
 
 ### Ce qui change par rapport à la piste A
 
 Mêmes états (cases de 3 unités sur Mosaic), mêmes arêtes, même flot, même
-chirurgie par modularité. Deux choses changent seulement :
+chirurgie (seuil qui maximise la modularité de Newman du graphe événementiel,
+règle de Ni et al. 2019). Deux choses changent seulement :
 
 * la longueur initiale d'une arête est la distance espace-temps
   D = ω ln(1 + d_S/σ) + (1 − ω) ln(1 + |t′ − t|/τ) ;
@@ -709,6 +710,10 @@ le graphe espace-temps construit pour la piste A est en revanche une bonne base,
 puisque Louvain l'exploite mieux que toutes les autres méthodes.
 
 ## Bilan d'ensemble
+
+(seuil de coupe des pistes A et B : modularité de Newman du graphe événementiel ;
+la version avec la modularité longitudinale commune à toutes les méthodes est en
+cours de calcul)
 
 | banc | meilleure méthode | piste B |
 |---|---|---|
