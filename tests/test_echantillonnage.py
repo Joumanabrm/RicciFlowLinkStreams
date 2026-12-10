@@ -47,3 +47,19 @@ def test_aller_retour_avec_delta_transformation():
 def test_pas_invalide():
     with pytest.raises(ValueError):
         LinkStream(0, 1).echantillonner(0)
+
+
+def test_forme_convexe_de_la_distance_piste_a():
+    # d = lam*cS + (1-lam)|dt| (forme de l'encadrant) est cS + lam'|dt| a un facteur
+    # d'echelle pres, lam' = (1-lam)/lam : meme resultat quand la mesure est uniforme (p = 0)
+    from ricci_ls.mosaic import generer_mosaic
+    from ricci_ls.pipeline import piste_a
+    L, _, _, _ = generer_mosaic(seed=0, nodes=30, t_end=20.0)
+    lp = 1 / 3
+    sig = lambda r: sorted(sorted((u, tuple(map(tuple, I))) for u, I in C.membres.items())  # noqa: E731
+                           for C in r["communautes"])
+    a = piste_a(L, representation="cases", resolution=2.0, lam=lp, p=0, iterations=3)
+    b = piste_a(L, representation="cases", resolution=2.0, lam_convexe=1 / (1 + lp), p=0, iterations=3)
+    assert sig(a) == sig(b)
+    with pytest.raises(ValueError):
+        piste_a(L, representation="cases", resolution=2.0, lam_convexe=1.5, iterations=1)

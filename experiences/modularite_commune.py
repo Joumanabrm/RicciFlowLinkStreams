@@ -99,13 +99,18 @@ def lscpm_martin(inst, critere):
     return meilleur[0] or [], f"Delta={meilleur[1]} k={meilleur[2]}"
 
 
-def methodes(inst, omega, lex, liste):
+def methodes(inst, omega, lex, liste, forme_convexe=False):
     L, pas, o = inst["L"], inst["pas"], inst["origine"]
     critere = lambda c: modularite_longitudinale(L, c, pas, lex=lex, omega=omega, origine=o)   # noqa: E731
     regle = regle_longitudinale(L, pas, lex=lex, omega=omega, origine=o)
     if "piste_A" in liste:
-        r = piste_a(L, **{**inst["pa"], "regle": regle})
-        yield "piste_A", r["communautes"], f"seuil={r['seuil']:.4g}"
+        pa = {**inst["pa"], "regle": regle}
+        nom = "piste_A"
+        if forme_convexe:
+            pa["lam_convexe"] = 1.0 / (1.0 + pa.pop("lam"))
+            nom = "piste_A_convexe"
+        r = piste_a(L, **pa)
+        yield nom, r["communautes"], f"seuil={r['seuil']:.4g}"
     if "piste_B" in liste:
         r = piste_b(L, **{**inst["pb"], "regle": regle})
         yield "piste_B", r["communautes"], f"seuil={r['seuil']:.4g}"
@@ -134,6 +139,9 @@ def main():
     ap.add_argument("--omega", type=float, default=2.0, help="lissage, le meme pour toutes les methodes")
     ap.add_argument("--lex", default="MM", choices=["MM", "JM", "CM"])
     ap.add_argument("--methodes", nargs="+", default=["piste_A", "piste_B", "lscpm", "lago"])
+    ap.add_argument("--forme-convexe", action="store_true",
+                    help="piste A avec d = lam*cS + (1-lam)|dt| (forme de l'encadrant), "
+                         "lam = 1/(1 + lam') pour garder le meme rapport structure / temps")
     ap.add_argument("--sortie", default=os.path.join(RACINE, "sorties", "resultats"))
     args = ap.parse_args()
     if args.sonde:
@@ -153,11 +161,13 @@ def main():
         source = banc_reels(args.jeux, args.donnees or os.path.join(RACINE, "donnees", "sociopatterns"))
 
     for inst in source:
-        a_faire = [m for m in args.methodes if (inst["instance"], m) not in fait]
+        nom_a = "piste_A_convexe" if args.forme_convexe else "piste_A"
+        a_faire = [m for m in args.methodes
+                   if (inst["instance"], nom_a if m == "piste_A" else m) not in fait]
         if not a_faire:
             continue
         t0 = time.perf_counter()
-        for methode, comms, choix in methodes(inst, args.omega, args.lex, a_faire):
+        for methode, comms, choix in methodes(inst, args.omega, args.lex, a_faire, args.forme_convexe):
             e = evaluer(comms, inst["V"], inst["LD"])
             lm = modularite_longitudinale(inst["L"], comms, inst["pas"], lex=args.lex,
                                           omega=args.omega, origine=inst["origine"])
