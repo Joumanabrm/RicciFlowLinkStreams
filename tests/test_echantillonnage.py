@@ -63,3 +63,26 @@ def test_forme_convexe_de_la_distance_piste_a():
     assert sig(a) == sig(b)
     with pytest.raises(ValueError):
         piste_a(L, representation="cases", resolution=2.0, lam_convexe=1.5, iterations=1)
+
+
+def test_forme_normalisee_piste_a():
+    # d = lam*cS + (1-lam)|dt|/|T| : longueurs dans [0, 1], independantes de l'unite de temps
+    from ricci_ls.mosaic import generer_mosaic
+    from ricci_ls.pipeline import piste_a
+    L, _, _, _ = generer_mosaic(seed=1, nodes=30, t_end=20.0)
+    r = piste_a(L, representation="cases", resolution=2.0, lam_normalise=0.5, p=2, iterations=0)
+    G = r["graphe"]
+    inter = [d["weight"] for x, y, d in G.edges(data=True) if d["type"] == "interaction"]
+    pers = [d["weight"] for x, y, d in G.edges(data=True) if d["type"] == "persistance"]
+    assert set(inter) == {0.5}
+    assert all(0 < w <= 0.5 for w in pers)
+    # meme link stream avec des temps multiplies par 1000 : memes communautes
+    L2 = LinkStream(L.T[0] * 1000, L.T[1] * 1000)
+    for d, f, u, v in L.E:
+        L2.ajouter_lien(u, v, d * 1000)
+    sig = lambda r: sorted(sorted(C.membres) for C in r["communautes"])  # noqa: E731
+    a = piste_a(L, representation="cases", resolution=2.0, lam_normalise=0.5, p=2, iterations=3)
+    b = piste_a(L2, representation="cases", resolution=2000.0, lam_normalise=0.5, p=2, iterations=3)
+    assert sig(a) == sig(b)
+    with pytest.raises(ValueError):
+        piste_a(L, representation="cases", resolution=2.0, lam_normalise=1.0, iterations=1)
