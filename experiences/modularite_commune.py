@@ -177,7 +177,7 @@ def main():
                     help="banc gen : part des blocs vides (emptiness) du generateur")
     ap.add_argument("--jeux", nargs="+", default=["HSD11", "HSD12", "HSD13", "InVS13", "InVS15"])
     ap.add_argument("--omega", type=float, default=2.0, help="lissage, le meme pour toutes les methodes")
-    ap.add_argument("--lex", default="MM", choices=["MM", "JM", "CM"])
+    ap.add_argument("--lex", default="MM", choices=["MM", "JM"])
     ap.add_argument("--critere", default="lmod", choices=["lmod", "qcm"],
                     help="lmod : modularite longitudinale (omega, lex) ; qcm : Q_LS^CM de "
                          "l'article de l'encadrant (pas d'omega ; LAGO reste lance avec "
