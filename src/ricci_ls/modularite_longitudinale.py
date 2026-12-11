@@ -154,28 +154,54 @@ def regle_longitudinale(L, pas, lex="MM", omega=2.0, min_noeuds=2, nb_candidats=
     return seuil
 
 
-def regle_par_critere(critere, min_noeuds=2, nb_candidats=40, nom="critere"):
+def regle_par_critere(critere, min_noeuds=2, nb_candidats=40, nom="critere",
+                      recherche="quantiles"):
     """Regle de coupe generique : le seuil dont les communautes temporelles
     maximisent critere(communautes) (par exemple Q_LS^CM de l'article de
-    l'encadrant). Memes seuils candidats que regle_longitudinale."""
+    l'encadrant).
+
+    recherche = "quantiles" : nb_candidats quantiles des longueurs, de la
+    mediane au maximum (memes seuils candidats que regle_longitudinale).
+    recherche = "grille" : recherche par affinements successifs sur toute la
+    plage des longueurs ramenee a [0, 1] : d'abord 0,1 ; 0,2 ; ... ; 1, puis un
+    pas de 0,01 autour du meilleur point (idee de l'encadrant).
+    Les seuils essayes et leur score sont gardes dans seuil.courbe (dernier appel).
+    """
     import numpy as np
     from .chirurgie import couper, vers_communautes
 
+    def evaluer(G, s, cache):
+        if s in cache:
+            return cache[s]
+        H, _ = couper(G, s)
+        comms = vers_communautes(H, min_noeuds=min_noeuds)
+        q = critere(comms) if comms else float("nan")
+        cache[s] = (q, len(comms))
+        return cache[s]
+
     def seuil(G):
         w = np.array([d["weight"] for _, _, d in G.edges(data=True)])
-        candidats = np.unique(np.quantile(w, np.linspace(0.5, 1.0, nb_candidats)))
-        meilleur, meilleure_q = float(w.max()), -float("inf")
-        for s in candidats:
-            H, _ = couper(G, s)
-            comms = vers_communautes(H, min_noeuds=min_noeuds)
-            if not comms:
-                continue
-            q = critere(comms)
-            if q == q and q > meilleure_q:
-                meilleur, meilleure_q = float(s), q
-        if meilleure_q == -float("inf"):
+        cache = {}
+        if recherche == "grille":
+            w_min, w_max = float(w.min()), float(w.max())
+            a_seuil = lambda f: w_min + f * (w_max - w_min)   # noqa: E731
+            grossiers = [round(0.1 * i, 2) for i in range(1, 11)]
+            notes = {f: evaluer(G, a_seuil(f), cache)[0] for f in grossiers}
+            valides = {f: q for f, q in notes.items() if q == q}
+            if valides:
+                f0 = max(valides, key=valides.get)
+                fins = [round(f0 + 0.01 * k, 2) for k in range(-9, 10)]
+                for f in fins:
+                    if 0.0 < f <= 1.0:
+                        evaluer(G, a_seuil(f), cache)
+        else:
+            for s in np.unique(np.quantile(w, np.linspace(0.5, 1.0, nb_candidats))):
+                evaluer(G, float(s), cache)
+        seuil.courbe = sorted((s, q, n) for s, (q, n) in cache.items())
+        valides = [(q, s) for s, (q, n) in cache.items() if q == q]
+        if not valides:
             raise ValueError("Critere incalculable pour tous les seuils candidats")
-        return meilleur
+        return float(max(valides)[1])
 
     seuil.__name__ = nom
     return seuil

@@ -126,13 +126,13 @@ def lscpm_martin(inst, critere):
 
 
 def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None, nom_critere="lmod",
-             convexe_lambda=None, cs=None):
+             convexe_lambda=None, cs=None, coupe="quantiles"):
     L, pas, o = inst["L"], inst["pas"], inst["origine"]
     if nom_critere == "qcm":
         # Q_LS^CM de l'article de l'encadrant, calculee sur le meme link stream
         # Delta-transforme que pour l'evaluation ; pas de parametre omega
         critere = lambda c: modularite_ls_cm(inst["LD"], c)   # noqa: E731
-        regle = regle_par_critere(critere, nom="q_ls_cm")
+        regle = regle_par_critere(critere, nom="q_ls_cm", recherche=coupe)
     else:
         critere = lambda c: modularite_longitudinale(L, c, pas, lex=lex, omega=omega, origine=o)   # noqa: E731
         regle = regle_longitudinale(L, pas, lex=lex, omega=omega, origine=o)
@@ -153,11 +153,14 @@ def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None
         if cs is not None:
             pa["cS"] = cs
             nom += f"_cs{cs:g}"
+        if coupe != "quantiles":
+            nom += f"_{coupe}"
         r = piste_a(L, **pa)
-        yield nom, r["communautes"], f"seuil={r['seuil']:.4g}"
+        yield nom, r["communautes"], f"seuil={r['seuil']:.4g} essais={len(getattr(regle, 'courbe', []))}"
     if "piste_B" in liste:
         r = piste_b(L, **{**inst["pb"], "regle": regle})
-        yield "piste_B", r["communautes"], f"seuil={r['seuil']:.4g}"
+        yield "piste_B" + (f"_{coupe}" if coupe != "quantiles" else ""), r["communautes"], \
+            f"seuil={r['seuil']:.4g} essais={len(getattr(regle, 'courbe', []))}"
     if "lscpm" in liste:
         if inst["banc"] == "martin":
             comms, choix = lscpm_martin(inst, critere)
@@ -196,6 +199,9 @@ def main():
                          "l'encadrant), par exemple 0.5")
     ap.add_argument("--convexe-lambda", type=float, default=None, metavar="LAMBDA",
                     help="piste A avec d = lam*cS + (1-lam)|dt| (sans normalisation), lam dans ]0, 1[")
+    ap.add_argument("--coupe", choices=["quantiles", "grille"], default="quantiles",
+                    help="seuils essayes pour la coupe (avec --critere qcm) : 40 quantiles "
+                         "(mediane -> max) ou grille 0,1..1 puis affinage au pas de 0,01")
     ap.add_argument("--cs", type=float, default=None,
                     help="piste A : longueur c_S des aretes d'interaction (1 par defaut)")
     ap.add_argument("--forme-convexe", action="store_true",
@@ -230,14 +236,16 @@ def main():
                  else "piste_A_convexe" if args.forme_convexe else "piste_A")
         if args.cs is not None:
             nom_a += f"_cs{args.cs:g}"
+        sfx = f"_{args.coupe}" if args.coupe != "quantiles" else ""
         a_faire = [m for m in args.methodes
-                   if (inst["instance"], nom_a if m == "piste_A" else m) not in fait]
+                   if (inst["instance"], nom_a + sfx if m == "piste_A"
+                       else m + sfx if m == "piste_B" else m) not in fait]
         if not a_faire:
             continue
         t0 = time.perf_counter()
         for methode, comms, choix in methodes(inst, args.omega, args.lex, a_faire, args.forme_convexe,
                                               args.forme_normalisee, args.critere,
-                                              args.convexe_lambda, args.cs):
+                                              args.convexe_lambda, args.cs, args.coupe):
             e = evaluer(comms, inst["V"], inst["LD"])
             try:
                 lm = modularite_longitudinale(inst["L"], comms, inst["pas"], lex=args.lex,
