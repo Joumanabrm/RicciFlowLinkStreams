@@ -729,7 +729,7 @@ que les deux pistes sur données réelles.
 
 ## Relance complète sur le serveur et temps de calcul
 
-Toutes les expériences ont été relancées sur le serveur de calcul (8 cœurs, 24 Go)
+Toutes les expériences ont été relancées sur le serveur de calcul (8 cœurs, 25 Go)
 avec `tout_relancer.sh` : 46 calculs en parallèle, puis un échantillon relancé un
 calcul à la fois pour mesurer les durées. Résultats : `resultats/serveur_complet/`.
 
