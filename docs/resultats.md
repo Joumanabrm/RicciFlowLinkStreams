@@ -307,7 +307,7 @@ invariance par translation et changement d'échelle du temps). Expérience :
 ### Nos instances Mosaic, 5 graines, toutes les méthodes
 
 60 nœuds, durée 60, mêmes instances que la campagne piste A. LSFALO et LSCPM ont
-été lancés sur le serveur du labo (LSFALO dépassait la mémoire disponible
+été lancés sur le serveur de calcul (LSFALO dépassait la mémoire disponible
 ailleurs sur la graine 4 avec chevauchement).
 
 | méthode | F̃1 partition | NMI partition | nb | F̃1 chevauchement | NMI chevauchement | nb |
@@ -555,7 +555,7 @@ s'inverse par rapport à nos instances en partition.
 Sur données réelles, B découpe moins que A, a une meilleure NMI mais un F̃1 un
 peu plus bas. Aucune des deux ne s'approche des 12 communautés classe × jour.
 
-### HSD12 et HSD13 (serveur du labo)
+### HSD12 et HSD13 (serveur de calcul)
 
 | jeu | méthode | F̃1_LS | NMI_LS | Q_CM | nb (vérité) | durée |
 |---|---|---|---|---|---|---|
@@ -729,7 +729,7 @@ que les deux pistes sur données réelles.
 
 ## Relance complète sur le serveur et temps de calcul
 
-Toutes les expériences ont été relancées sur le serveur du labo (8 cœurs, 24 Go)
+Toutes les expériences ont été relancées sur le serveur de calcul (8 cœurs, 24 Go)
 avec `tout_relancer.sh` : 46 calculs en parallèle, puis un échantillon relancé un
 calcul à la fois pour mesurer les durées. Résultats : `resultats/serveur_complet/`.
 
