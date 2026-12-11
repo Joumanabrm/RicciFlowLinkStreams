@@ -125,7 +125,8 @@ def lscpm_martin(inst, critere):
     return meilleur[0] or [], f"Delta={meilleur[1]} k={meilleur[2]}"
 
 
-def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None, nom_critere="lmod"):
+def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None, nom_critere="lmod",
+             convexe_lambda=None, cs=None):
     L, pas, o = inst["L"], inst["pas"], inst["origine"]
     if nom_critere == "qcm":
         # Q_LS^CM de l'article de l'encadrant, calculee sur le meme link stream
@@ -142,9 +143,16 @@ def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None
             pa.pop("lam")
             pa["lam_normalise"] = forme_normalisee
             nom = f"piste_A_norm{forme_normalisee:g}"
+        elif convexe_lambda is not None:
+            pa.pop("lam")
+            pa["lam_convexe"] = convexe_lambda
+            nom = f"piste_A_conv{convexe_lambda:g}"
         elif forme_convexe:
             pa["lam_convexe"] = 1.0 / (1.0 + pa.pop("lam"))
             nom = "piste_A_convexe"
+        if cs is not None:
+            pa["cS"] = cs
+            nom += f"_cs{cs:g}"
         r = piste_a(L, **pa)
         yield nom, r["communautes"], f"seuil={r['seuil']:.4g}"
     if "piste_B" in liste:
@@ -186,6 +194,10 @@ def main():
     ap.add_argument("--forme-normalisee", type=float, default=None, metavar="LAMBDA",
                     help="piste A avec d = lam*cS + (1-lam)|dt|/|T| (forme normalisee de "
                          "l'encadrant), par exemple 0.5")
+    ap.add_argument("--convexe-lambda", type=float, default=None, metavar="LAMBDA",
+                    help="piste A avec d = lam*cS + (1-lam)|dt| (sans normalisation), lam dans ]0, 1[")
+    ap.add_argument("--cs", type=float, default=None,
+                    help="piste A : longueur c_S des aretes d'interaction (1 par defaut)")
     ap.add_argument("--forme-convexe", action="store_true",
                     help="piste A avec d = lam*cS + (1-lam)|dt| (forme de l'encadrant), "
                          "lam = 1/(1 + lam') pour garder le meme rapport structure / temps")
@@ -214,14 +226,18 @@ def main():
 
     for inst in source:
         nom_a = (f"piste_A_norm{args.forme_normalisee:g}" if args.forme_normalisee is not None
+                 else f"piste_A_conv{args.convexe_lambda:g}" if args.convexe_lambda is not None
                  else "piste_A_convexe" if args.forme_convexe else "piste_A")
+        if args.cs is not None:
+            nom_a += f"_cs{args.cs:g}"
         a_faire = [m for m in args.methodes
                    if (inst["instance"], nom_a if m == "piste_A" else m) not in fait]
         if not a_faire:
             continue
         t0 = time.perf_counter()
         for methode, comms, choix in methodes(inst, args.omega, args.lex, a_faire, args.forme_convexe,
-                                              args.forme_normalisee, args.critere):
+                                              args.forme_normalisee, args.critere,
+                                              args.convexe_lambda, args.cs):
             e = evaluer(comms, inst["V"], inst["LD"])
             try:
                 lm = modularite_longitudinale(inst["L"], comms, inst["pas"], lex=args.lex,
