@@ -70,6 +70,29 @@ def banc_nos():
                        echelle_lscpm=100)
 
 
+def banc_gen(phis=None, graines=range(10), vide=0.3, min_communautes=2):
+    """Nouvelles instances Mosaic a l'echelle de celles de l'article (100 noeuds,
+    T = [0, 1000]), avec moins de blocs vides (empty_prob = vide) pour que la verite
+    terrain compte plusieurs communautes.  phi = lambda_ext / (lambda_in + lambda_ext),
+    a intensite totale fixee : ce n'est pas exactement le phi du generateur de
+    l'article, mais il joue le meme role (part des liens entre communautes).
+    Seules les instances avec au moins min_communautes communautes sont gardees."""
+    import mosaic_martin as mm
+    from ricci_ls.mosaic import generer_mosaic
+    lam = 0.01
+    for phi in (phis or [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]):
+        for g in graines:
+            L, V, _, _ = generer_mosaic(seed=g, nodes=100, t_end=1000.0, min_duration=50.0,
+                                        empty_prob=vide, lambda_in=(1 - phi) * lam,
+                                        lambda_ext=phi * lam)
+            if len(V) < min_communautes:
+                continue
+            LD = L.delta_transformation(mm.DELTA_EVAL)
+            yield dict(banc="gen", instance=f"gen_phi{phi:g}_g{g}".replace(".", "p"), phi=phi,
+                       graine=g, L=L, V=V, LD=LD, pas=1.0, origine=0.0,
+                       pa=mm.PISTE_A, pb=mm.PISTE_B, L_lscpm=LD, echelle_lscpm=1)
+
+
 def banc_reels(jeux, donnees):
     from ricci_ls.sociopatterns import construire_jeu
     d = 3600.0      # memes reglages que sociopatterns_reels.py
@@ -145,9 +168,13 @@ def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sonde", action="store_true")
-    ap.add_argument("--banc", choices=["martin", "nos", "reels"])
+    ap.add_argument("--banc", choices=["martin", "nos", "reels", "gen"])
     ap.add_argument("--donnees", default=None)
     ap.add_argument("--phis", nargs="+", default=None, help="instances de Martin : ex. 0p1 0p2")
+    ap.add_argument("--graines", nargs="+", type=int, default=list(range(10)),
+                    help="banc gen : graines par valeur de phi")
+    ap.add_argument("--vide", type=float, default=0.3,
+                    help="banc gen : part des blocs vides (emptiness) du generateur")
     ap.add_argument("--jeux", nargs="+", default=["HSD11", "HSD12", "HSD13", "InVS13", "InVS15"])
     ap.add_argument("--omega", type=float, default=2.0, help="lissage, le meme pour toutes les methodes")
     ap.add_argument("--lex", default="MM", choices=["MM", "JM", "CM"])
@@ -179,6 +206,9 @@ def main():
         source = banc_martin(args.donnees, args.phis)
     elif args.banc == "nos":
         source = banc_nos()
+    elif args.banc == "gen":
+        phis = [float(p.replace("p", ".")) for p in args.phis] if args.phis else None
+        source = banc_gen(phis, args.graines, args.vide)
     else:
         source = banc_reels(args.jeux, args.donnees or os.path.join(RACINE, "donnees", "sociopatterns"))
 
