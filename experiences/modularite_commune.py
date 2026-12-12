@@ -126,17 +126,19 @@ def lscpm_martin(inst, critere):
 
 
 def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None, nom_critere="lmod",
-             convexe_lambda=None, cs=None, coupe="quantiles", optim=()):
+             convexe_lambda=None, cs=None, coupe="quantiles", optim=(), min_comm=1):
     L, pas, o = inst["L"], inst["pas"], inst["origine"]
     if nom_critere == "qcm":
         # Q_LS^CM de l'article de l'encadrant, calculee sur le meme link stream
         # Delta-transforme que pour l'evaluation ; pas de parametre omega
         critere = lambda c: modularite_ls_cm(inst["LD"], c)   # noqa: E731
-        regle = regle_par_critere(critere, nom="q_ls_cm", recherche=coupe)
+        regle = regle_par_critere(critere, nom="q_ls_cm", recherche=coupe,
+                                  min_communautes=min_comm)
     else:
         critere = lambda c: modularite_longitudinale(L, c, pas, lex=lex, omega=omega, origine=o)   # noqa: E731
         regle = regle_longitudinale(L, pas, lex=lex, omega=omega, origine=o)
     sfx_opt = f"_opt_{'+'.join(sorted(optim))}" if optim else ""
+    sfx_min = f"_min{min_comm}" if min_comm > 1 else ""
     optim_b = tuple(o for o in optim if o != "distances")   # sans objet pour la piste B
 
     def infos(r, opts):
@@ -166,13 +168,14 @@ def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None
             nom += f"_cs{cs:g}"
         if coupe != "quantiles":
             nom += f"_{coupe}"
-        nom += sfx_opt
+        nom += sfx_opt + sfx_min
         r = piste_a(L, **pa)
         yield nom, r["communautes"], infos(r, optim)
     if "piste_B" in liste:
         r = piste_b(L, **{**inst["pb"], "regle": regle, "optim": optim_b})
         nom_b = "piste_B" + (f"_{coupe}" if coupe != "quantiles" else "")
         nom_b += f"_opt_{'+'.join(sorted(optim_b))}" if optim_b else ""
+        nom_b += sfx_min
         yield nom_b, r["communautes"], infos(r, optim_b)
     if "lscpm" in liste:
         if inst["banc"] == "martin":
@@ -219,6 +222,9 @@ def main():
                     choices=["paresseux", "chaud", "distances", "ferme"],
                     help="accelerations du transport optimal (combinables) ; "
                          "'distances' ne concerne que la piste A")
+    ap.add_argument("--min-comm", type=int, default=1,
+                    help="coupe : n'accepter que les seuils donnant au moins ce nombre de "
+                         "communautes (2 : interdit la solution a une seule communaute)")
     ap.add_argument("--cs", type=float, default=None,
                     help="piste A : longueur c_S des aretes d'interaction (1 par defaut)")
     ap.add_argument("--forme-convexe", action="store_true",
@@ -257,6 +263,9 @@ def main():
         oa = f"_opt_{'+'.join(sorted(args.optim))}" if args.optim else ""
         ob_l = sorted(o for o in args.optim if o != "distances")
         ob = f"_opt_{'+'.join(ob_l)}" if ob_l else ""
+        sm = f"_min{args.min_comm}" if args.min_comm > 1 else ""
+        oa += sm
+        ob += sm
         a_faire = [m for m in args.methodes
                    if (inst["instance"], nom_a + sfx + oa if m == "piste_A"
                        else m + sfx + ob if m == "piste_B" else m) not in fait]
@@ -266,7 +275,7 @@ def main():
         for methode, comms, choix in methodes(inst, args.omega, args.lex, a_faire, args.forme_convexe,
                                               args.forme_normalisee, args.critere,
                                               args.convexe_lambda, args.cs, args.coupe,
-                                              tuple(args.optim)):
+                                              tuple(args.optim), args.min_comm):
             e = evaluer(comms, inst["V"], inst["LD"])
             try:
                 lm = modularite_longitudinale(inst["L"], comms, inst["pas"], lex=args.lex,

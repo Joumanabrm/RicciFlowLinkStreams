@@ -155,7 +155,7 @@ def regle_longitudinale(L, pas, lex="MM", omega=2.0, min_noeuds=2, nb_candidats=
 
 
 def regle_par_critere(critere, min_noeuds=2, nb_candidats=40, nom="critere",
-                      recherche="quantiles"):
+                      recherche="quantiles", min_communautes=1):
     """Regle de coupe generique : le seuil dont les communautes temporelles
     maximisent critere(communautes) (par exemple Q_LS^CM de l'article de
     l'encadrant).
@@ -165,6 +165,10 @@ def regle_par_critere(critere, min_noeuds=2, nb_candidats=40, nom="critere",
     recherche = "grille" : recherche par affinements successifs sur toute la
     plage des longueurs ramenee a [0, 1] : d'abord 0,1 ; 0,2 ; ... ; 1, puis un
     pas de 0,01 autour du meilleur point (idee de l'encadrant).
+    min_communautes : seuls les seuils qui donnent au moins ce nombre de
+    communautes sont retenus (2 : on interdit la solution « tout en une seule
+    communaute », que Q_LS^CM note bien) ; si aucun seuil ne convient, on garde
+    le meilleur sans cette contrainte.
     Les seuils essayes et leur score sont gardes dans seuil.courbe (dernier appel).
     """
     import numpy as np
@@ -198,7 +202,9 @@ def regle_par_critere(critere, min_noeuds=2, nb_candidats=40, nom="critere",
             for s in np.unique(np.quantile(w, np.linspace(0.5, 1.0, nb_candidats))):
                 evaluer(G, float(s), cache)
         seuil.courbe = sorted((s, q, n) for s, (q, n) in cache.items())
-        valides = [(q, s) for s, (q, n) in cache.items() if q == q]
+        valides = [(q, s) for s, (q, n) in cache.items() if q == q and n >= min_communautes]
+        if not valides:
+            valides = [(q, s) for s, (q, n) in cache.items() if q == q]
         if not valides:
             raise ValueError("Critere incalculable pour tous les seuils candidats")
         return float(max(valides)[1])
