@@ -126,7 +126,7 @@ def lscpm_martin(inst, critere):
 
 
 def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None, nom_critere="lmod",
-             convexe_lambda=None, cs=None, coupe="quantiles"):
+             convexe_lambda=None, cs=None, coupe="quantiles", optim=()):
     L, pas, o = inst["L"], inst["pas"], inst["origine"]
     if nom_critere == "qcm":
         # Q_LS^CM de l'article de l'encadrant, calculee sur le meme link stream
@@ -136,8 +136,19 @@ def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None
     else:
         critere = lambda c: modularite_longitudinale(L, c, pas, lex=lex, omega=omega, origine=o)   # noqa: E731
         regle = regle_longitudinale(L, pas, lex=lex, omega=omega, origine=o)
+    sfx_opt = f"_opt_{'+'.join(sorted(optim))}" if optim else ""
+    optim_b = tuple(o for o in optim if o != "distances")   # sans objet pour la piste B
+
+    def infos(r, opts):
+        flot = sum(h["duree"] for h in r["historique"])
+        t = r["historique"][-1].get("transport") if r["historique"] else None
+        extra = (f" chaud={t['chaud']} ferme={t['ferme']} paresseux={t['paresseux']} "
+                 f"solveur={t['solveur']}") if (t and opts) else ""
+        return (f"seuil={r['seuil']:.4g} essais={len(getattr(regle, 'courbe', []))} "
+                f"methode={r['duree']:.1f}s flot={flot:.1f}s{extra}")
+
     if "piste_A" in liste:
-        pa = {**inst["pa"], "regle": regle}
+        pa = {**inst["pa"], "regle": regle, "optim": tuple(optim)}
         nom = "piste_A"
         if forme_normalisee is not None:
             pa.pop("lam")
@@ -155,12 +166,14 @@ def methodes(inst, omega, lex, liste, forme_convexe=False, forme_normalisee=None
             nom += f"_cs{cs:g}"
         if coupe != "quantiles":
             nom += f"_{coupe}"
+        nom += sfx_opt
         r = piste_a(L, **pa)
-        yield nom, r["communautes"], f"seuil={r['seuil']:.4g} essais={len(getattr(regle, 'courbe', []))}"
+        yield nom, r["communautes"], infos(r, optim)
     if "piste_B" in liste:
-        r = piste_b(L, **{**inst["pb"], "regle": regle})
-        yield "piste_B" + (f"_{coupe}" if coupe != "quantiles" else ""), r["communautes"], \
-            f"seuil={r['seuil']:.4g} essais={len(getattr(regle, 'courbe', []))}"
+        r = piste_b(L, **{**inst["pb"], "regle": regle, "optim": optim_b})
+        nom_b = "piste_B" + (f"_{coupe}" if coupe != "quantiles" else "")
+        nom_b += f"_opt_{'+'.join(sorted(optim_b))}" if optim_b else ""
+        yield nom_b, r["communautes"], infos(r, optim_b)
     if "lscpm" in liste:
         if inst["banc"] == "martin":
             comms, choix = lscpm_martin(inst, critere)
@@ -202,6 +215,10 @@ def main():
     ap.add_argument("--coupe", choices=["quantiles", "grille"], default="quantiles",
                     help="seuils essayes pour la coupe (avec --critere qcm) : 40 quantiles "
                          "(mediane -> max) ou grille 0,1..1 puis affinage au pas de 0,01")
+    ap.add_argument("--optim", nargs="*", default=[],
+                    choices=["paresseux", "chaud", "distances", "ferme"],
+                    help="accelerations du transport optimal (combinables) ; "
+                         "'distances' ne concerne que la piste A")
     ap.add_argument("--cs", type=float, default=None,
                     help="piste A : longueur c_S des aretes d'interaction (1 par defaut)")
     ap.add_argument("--forme-convexe", action="store_true",
@@ -237,15 +254,19 @@ def main():
         if args.cs is not None:
             nom_a += f"_cs{args.cs:g}"
         sfx = f"_{args.coupe}" if args.coupe != "quantiles" else ""
+        oa = f"_opt_{'+'.join(sorted(args.optim))}" if args.optim else ""
+        ob_l = sorted(o for o in args.optim if o != "distances")
+        ob = f"_opt_{'+'.join(ob_l)}" if ob_l else ""
         a_faire = [m for m in args.methodes
-                   if (inst["instance"], nom_a + sfx if m == "piste_A"
-                       else m + sfx if m == "piste_B" else m) not in fait]
+                   if (inst["instance"], nom_a + sfx + oa if m == "piste_A"
+                       else m + sfx + ob if m == "piste_B" else m) not in fait]
         if not a_faire:
             continue
         t0 = time.perf_counter()
         for methode, comms, choix in methodes(inst, args.omega, args.lex, a_faire, args.forme_convexe,
                                               args.forme_normalisee, args.critere,
-                                              args.convexe_lambda, args.cs, args.coupe):
+                                              args.convexe_lambda, args.cs, args.coupe,
+                                              tuple(args.optim)):
             e = evaluer(comms, inst["V"], inst["LD"])
             try:
                 lm = modularite_longitudinale(inst["L"], comms, inst["pas"], lex=args.lex,

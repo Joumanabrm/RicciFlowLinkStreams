@@ -140,7 +140,7 @@ def _distances(G, noeuds, index, sources):
     return dijkstra(A, directed=False, indices=sources)
 
 
-def calculer_courbures_b(G, mesures, aretes_par_paquet=400, echelle=None):
+def calculer_courbures_b(G, mesures, aretes_par_paquet=400, echelle=None, transport=None):
     """Courbure de chaque arete avec les mesures temporelles ; d_r = plus courts chemins.
 
     Les aretes sont traitees par paquets (contigus dans l'ordre des etats, donc
@@ -169,23 +169,39 @@ def calculer_courbures_b(G, mesures, aretes_par_paquet=400, echelle=None):
             mx = [mesures[x][noeuds[i]] for i in sx]
             my = [mesures[y][noeuds[i]] for i in sy]
             d_xy = Dm[pos[index[x]], index[y]]
-            W = wasserstein(mx, my, couts)
+            voisinage = None
+            if transport is not None and "paresseux" in transport.options:
+                voisinage = set(mesures[x]) | set(mesures[y])
+                if transport.inchange(G, (x, y), voisinage):
+                    transport.compte["total"] += 1
+                    transport.compte["paresseux"] += 1
+                    G[x][y]["courbure"] = transport.courbures[(x, y)]
+                    G[x][y]["distance"] = d_xy
+                    continue
+            if transport is None:
+                W = wasserstein(mx, my, couts)
+            else:
+                W = transport.w1((x, y), tuple(sx), tuple(sy), mx, my, couts)
             if echelle is None:
                 G[x][y]["courbure"] = 1 - W / d_xy
             else:
                 G[x][y]["courbure"] = (d_xy - W) / max(d_xy, echelle)
             G[x][y]["distance"] = d_xy
+            if voisinage is not None:
+                transport.memoriser(G, (x, y), voisinage, G[x][y]["courbure"])
 
 
 def flot_ricci_b(G, mesures, iterations=15, pas=1.0, tolerance=1e-2,
-                 garder_courbures=False, verbeux=False, echelle=None):
+                 garder_courbures=False, verbeux=False, echelle=None, optim=()):
     """Meme flot que la piste A (w <- (1 - eta kappa) d, puis normalisation)."""
+    from .courbure import Transport
+    transport = Transport(optim) if optim else None
     total_depart = G.size(weight="weight")
     historique = []
     for r in range(iterations):
         debut = time.perf_counter()
         anciens = {(x, y): d["weight"] for x, y, d in G.edges(data=True)}
-        calculer_courbures_b(G, mesures, echelle=echelle)
+        calculer_courbures_b(G, mesures, echelle=echelle, transport=transport)
         courbures = ({(x, y): d["courbure"] for x, y, d in G.edges(data=True)}
                      if garder_courbures else None)
         for x, y, d in G.edges(data=True):
@@ -202,6 +218,8 @@ def flot_ricci_b(G, mesures, iterations=15, pas=1.0, tolerance=1e-2,
                   f"({historique[-1]['duree']:.1f} s)", flush=True)
         if changement < tolerance:
             break
+    if transport is not None and historique:
+        historique[-1]["transport"] = dict(transport.compte)
     return historique
 
 
@@ -215,7 +233,8 @@ SEUIL_AUTO = -0.545
 def piste_b(L, representation=None, resolution=None, omega=0.5, k=5.0, alpha=0.5,
             iterations=15, pas=1.0, tolerance=1e-2, regle="modularite",
             sigma=None, tau=None, tau_h=None, min_noeuds=2, garder_courbures=False,
-            verbeux=False, normalisation=None, coupe="poids", seuil_auto=SEUIL_AUTO):
+            verbeux=False, normalisation=None, coupe="poids", seuil_auto=SEUIL_AUTO,
+            optim=()):
     """Link stream -> communautes temporelles, avec la mesure de la piste B.
 
     tau_h : horizon impose (sinon k * tau), pour le cas extreme de l'etude de sensibilite.
@@ -254,7 +273,7 @@ def piste_b(L, representation=None, resolution=None, omega=0.5, k=5.0, alpha=0.5
     else:
         historique = flot_ricci_b(G, mesures, iterations=iterations, pas=pas, tolerance=tolerance,
                                   garder_courbures=garder_courbures, verbeux=verbeux,
-                                  echelle=echelle)
+                                  echelle=echelle, optim=optim)
     seuil = choisir_seuil(G, regle)
     H, coupees = couper(G, seuil)
     return {

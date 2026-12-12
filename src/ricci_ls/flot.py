@@ -10,15 +10,17 @@ Arret quand plus aucun poids ne bouge de plus de `tolerance`, ou apres
 
 import time
 
-from .courbure import calculer_courbures
+from .courbure import Transport, calculer_courbures
 
 
 def flot_ricci(G, iterations=20, pas=1.0, alpha=0.5, tolerance=1e-2, p=0,
-               garder_courbures=False, verbeux=False, processus=1):
+               garder_courbures=False, verbeux=False, processus=1, optim=()):
     """Modifie G en place ; renvoie l'historique (une entree par iteration).
 
     historique[r] = {"poids": {arete: poids}, "courbures": {...} (option), "duree": s}
     processus > 1 : courbures calculees en parallele (meme pool pour toutes les iterations).
+    optim : options d'acceleration du transport (voir courbure.OPTIONS_TRANSPORT),
+    utilisees seulement en calcul sequentiel (processus = 1).
     """
     if G.number_of_edges() == 0:
         return []
@@ -27,13 +29,16 @@ def flot_ricci(G, iterations=20, pas=1.0, alpha=0.5, tolerance=1e-2, p=0,
         from concurrent.futures import ProcessPoolExecutor
         executeur = ProcessPoolExecutor(max_workers=processus)
     try:
-        return _iterer(G, iterations, pas, alpha, tolerance, p, garder_courbures, verbeux, executeur)
+        transport = Transport(optim) if optim else None
+        return _iterer(G, iterations, pas, alpha, tolerance, p, garder_courbures, verbeux, executeur,
+                       transport)
     finally:
         if executeur is not None:
             executeur.shutdown()
 
 
-def _iterer(G, iterations, pas, alpha, tolerance, p, garder_courbures, verbeux, executeur):
+def _iterer(G, iterations, pas, alpha, tolerance, p, garder_courbures, verbeux, executeur,
+            transport=None):
     total_depart = G.size(weight="weight")
     historique = []
 
@@ -41,7 +46,7 @@ def _iterer(G, iterations, pas, alpha, tolerance, p, garder_courbures, verbeux, 
         debut = time.perf_counter()
         anciens = {(x, y): d["weight"] for x, y, d in G.edges(data=True)}
 
-        calculer_courbures(G, alpha, p, executeur=executeur)
+        calculer_courbures(G, alpha, p, executeur=executeur, transport=transport)
         courbures = {(x, y): d["courbure"] for x, y, d in G.edges(data=True)} if garder_courbures else None
 
         for x, y, d in G.edges(data=True):
@@ -61,4 +66,6 @@ def _iterer(G, iterations, pas, alpha, tolerance, p, garder_courbures, verbeux, 
         if changement < tolerance:
             break
 
+    if transport is not None and historique:
+        historique[-1]["transport"] = dict(transport.compte)
     return historique
