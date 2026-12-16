@@ -856,7 +856,7 @@ l'espérance MM, sa bibliothèque refusant l'espérance CM.
 
 | banc | piste A | piste B | LAGO | LSCPM |
 |---|---|---|---|---|
-| Mosaic-100, toutes (90) | 0,649 / 0,003 | 0,649 / 0,006 | 0,616 / – | 0,192 / – |
+| Mosaic-100, toutes (90) | 0,649 / 0,003 | 0,649 / 0,014 | 0,616 / 0,067 | 0,192 / 0,015 |
 | Mosaic-100, ≥ 2 communautés de ≥ 3 nœuds (27) | 0,477 / 0,008 | 0,478 / 0,046 | 0,590 / 0,223 | 0,115 / 0,014 |
 | Mosaic-100b, 50 % de blocs vides (90) | 0,393 / 0,083 | 0,395 / 0,097 | 0,398 / 0,112 | 0,022 / 0,002 |
 | Mosaic-60, partition / chevauchement | 0,335 / 0,323 | 0,346 / 0,416 | 0,464 / 0,458 | 0,049 / 0,168 |

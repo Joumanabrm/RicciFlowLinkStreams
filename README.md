@@ -226,7 +226,7 @@ données dans `resultats/qcm`, `resultats/gen`, `resultats/grille`,
 
 | banc (F̃1_LS / NMI_LS) | piste A | piste B | LAGO (ω choisi par Q_LS^CM) | LSCPM |
 |---|---|---|---|---|
-| Mosaic-100, toutes (90) | **0,65** / 0,00 | **0,65** / 0,01 | 0,62 / 0,07 | 0,19 / 0,01 |
+| Mosaic-100, toutes (90) | **0,65** / 0,00 | **0,65** / 0,01 | 0,62 / 0,07 | 0,19 / 0,02 |
 | Mosaic-100, ≥ 2 communautés de ≥ 3 nœuds (27) | 0,48 / 0,01 | 0,48 / 0,05 | **0,59** / **0,22** | 0,12 / 0,01 |
 | Mosaic-100b, 50 % de blocs vides (90) | 0,39 / 0,08 | 0,40 / 0,10 | **0,40** / **0,11** | 0,02 / 0,00 |
 
