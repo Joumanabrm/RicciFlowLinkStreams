@@ -20,10 +20,11 @@ temps :
   (u, t) est tourné vers son avenir proche : les contacts de u dans [t, t + τ_h],
   pondérés par e^(−D).
 
-**Choix du seuil de coupe.** Dans tous les résultats actuels, le seuil des pistes
-A et B est celui qui maximise la modularité de Newman du graphe événementiel
-(règle de Ni et al. 2019). Une version où le seuil maximise la modularité
-longitudinale (Brabant et al. 2025), commune à toutes les méthodes, est en cours
+**Choix du seuil de coupe.** Trois règles ont été utilisées successivement : la
+modularité de Newman du graphe événementiel (règle de Ni et al. 2019, première
+série), la modularité longitudinale (Brabant et al. 2025), puis Q_LS^CM, la
+modularité de l'article de Martin, qui n'a pas de paramètre de lissage. Les deux
+dernières servent de critère commun à toutes les méthodes
 (`experiences/modularite_commune.py`).
 
 **Deux paramètres notés ω.** Le ω de la piste B pondère espace et temps dans la
@@ -80,6 +81,18 @@ calculée : un calcul interrompu reprend là où il s'était arrêté.
 | `experiences/sociopatterns_reels.py` | toutes les méthodes sur les 5 jeux SocioPatterns |
 | `experiences/lago_comparaison.py` | LAGO sur tous les bancs |
 | `experiences/hsd11.py` | HSD11 à partir des fichiers préparés par Martin |
+| `experiences/modularite_commune.py` | critère commun (modularité longitudinale ou Q_LS^CM) pour toutes les méthodes, sur tous les bancs |
+
+Options principales de `modularite_commune.py` :
+
+| option | effet |
+|---|---|
+| `--banc martin / nos / reels / gen` | instances de l'article (Mosaic-100), nos instances (Mosaic-60), SocioPatterns, nouvelles instances Mosaic (`--vide 0.5` : Mosaic-100b) |
+| `--critere lmod / qcm` | seuil choisi par la modularité longitudinale (avec `--omega`) ou par Q_LS^CM |
+| `--coupe quantiles / grille` | 40 quantiles des longueurs (médiane → max) ou grille 0,1…1 puis pas de 0,01 |
+| `--min-comm 2` | n'accepter que les seuils donnant au moins 2 communautés |
+| `--optim chaud distances ferme` | accélérations exactes du transport optimal (voir plus bas) |
+| `--forme-normalisee λ`, `--convexe-lambda λ`, `--cs c` | formes de la distance de la piste A |
 
 Exemple pour la grille de l'article :
 `python experiences/mosaic_martin.py --donnees <dossier MOSAIC> --runs 1 2 3`.
@@ -204,6 +217,33 @@ défaut ω = 2, il n'obtient que 0,19 sur les instances de l'article).
 * Sur données réelles, Louvain sur le graphe espace-temps et LAGO font mieux que
   les deux pistes : le graphe construit pour la piste A est une bonne base, mais
   l'apport de la courbure n'y apparaît pas.
+
+### Dernières campagnes (critère commun Q_LS^CM)
+
+Détail dans `docs/resultats.md` (section « Critère Q_LS^CM et analyse de la coupe ») ;
+données dans `resultats/qcm`, `resultats/gen`, `resultats/grille`,
+`resultats/lambda`, `resultats/min2`, `resultats/optim`.
+
+| banc (F̃1_LS / NMI_LS) | piste A | piste B | LAGO (ω choisi par Q_LS^CM) | LSCPM |
+|---|---|---|---|---|
+| Mosaic-100, toutes (90) | **0,65** / 0,00 | **0,65** / 0,01 | 0,62 / 0,07 | 0,19 / 0,01 |
+| Mosaic-100, ≥ 2 communautés de ≥ 3 nœuds (27) | 0,48 / 0,01 | 0,48 / 0,05 | **0,59** / **0,22** | 0,12 / 0,01 |
+| Mosaic-100b, 50 % de blocs vides (90) | 0,39 / 0,08 | 0,40 / 0,10 | **0,40** / **0,11** | 0,02 / 0,00 |
+
+* Les instances dont la vérité terrain n'a qu'une communauté sont peu
+  informatives : la comparaison de référence porte sur les instances filtrées, où
+  LAGO est devant.
+* Q_LS^CM note bien la solution « tout en une seule communauté » (0,4 à 0,5) :
+  son maximum tombe au seuil où tout fusionne, d'où la fusion des communautés.
+  Imposer au moins 2 communautés augmente la NMI mais baisse le F̃1.
+* Ni la façon de chercher le seuil (grille ou quantiles), ni la forme de la
+  distance (λ de 0,1 à 0,9, c_S) ne changent les résultats.
+* Sur données réelles, la référence classe × jour est à peine modulaire au sens
+  de Q_LS^CM (0,01 à 0,06) : maximiser ce critère ne peut pas la retrouver.
+* Accélérations du transport optimal, sans changer les communautés : départ à
+  chaud (plan optimal de l'itération précédente, vérifié), distances une fois par
+  sommet, formule directe pour les mesures à 1 ou 2 points. Piste A × 1,9 à 2,8,
+  piste B × 1,4 à 2,4 ; les pistes restent 3 à 40 fois plus lentes que LAGO.
 
 ## Limites et pistes
 

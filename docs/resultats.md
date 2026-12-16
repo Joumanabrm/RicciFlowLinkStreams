@@ -843,3 +843,56 @@ avec chevauchement, la piste A et LAGO ne rendent qu'une communauté)
 * **ω_L pèse beaucoup** sur tous les résultats (par exemple LAGO : 0,19 à 0,62),
   et il n'existe pas de règle pour le fixer sans vérité terrain : les trois
   valeurs sont rapportées plutôt que la meilleure.
+
+
+## Critère Q_LS^CM et analyse de la coupe
+
+Toutes les méthodes choisissent leur paramètre avec Q_LS^CM (modularité de
+l'article de Martin, sans lissage) : seuil des pistes A et B, couple (k, Δ) de
+LSCPM, lissage ω de LAGO (parmi 2, 10, 50, pour chaque instance). LAGO garde
+l'espérance MM, sa bibliothèque refusant l'espérance CM.
+
+### Résultats principaux (F̃1_LS / NMI_LS)
+
+| banc | piste A | piste B | LAGO | LSCPM |
+|---|---|---|---|---|
+| Mosaic-100, toutes (90) | 0,649 / 0,003 | 0,649 / 0,006 | 0,616 / – | 0,192 / – |
+| Mosaic-100, ≥ 2 communautés de ≥ 3 nœuds (27) | 0,477 / 0,008 | 0,478 / 0,046 | 0,590 / 0,223 | 0,115 / 0,014 |
+| Mosaic-100b, 50 % de blocs vides (90) | 0,393 / 0,083 | 0,395 / 0,097 | 0,398 / 0,112 | 0,022 / 0,002 |
+| Mosaic-60, partition / chevauchement | 0,335 / 0,323 | 0,346 / 0,416 | 0,464 / 0,458 | 0,049 / 0,168 |
+
+Sur Mosaic-100, les pistes sont devant pour φ ≥ 0,5, à égalité de 0,2 à 0,4 et
+derrière LAGO à φ = 0,1. Leur avantage moyen vient des instances à une seule
+communauté ; sur les instances filtrées, LAGO est devant. Données :
+`resultats/qcm/`, `resultats/gen/`.
+
+### Pourquoi les pistes fusionnent
+
+* La Q_LS^CM trouvée suit celle de la vérité terrain jusqu'à φ = 0,4, puis la
+  dépasse alors que le F̃1 baisse.
+* En fonction du seuil, Q_LS^CM forme un plateau et atteint son maximum au seuil
+  où tout fusionne en une seule communauté (0,4 à 0,5, alors que Newman donnerait
+  0) : figure `resultats/distribution/communautes_selon_seuil.png`.
+* Après le flot, les longueurs ne présentent pas de trou net entre liens à garder
+  et liens à couper : `resultats/distribution/seuils_quantiles_grille.png`.
+* Sur les jeux réels, la référence classe × jour a une Q_LS^CM de 0,01 à 0,06,
+  contre 0,22 à 0,82 pour les communautés trouvées par les pistes.
+
+### Variantes testées (sans gain)
+
+* Recherche du seuil par grille (0,1…1 puis pas de 0,01) : mêmes résultats,
+  25 à 28 essais au lieu de 40, 7 à 22 % plus rapide (`resultats/grille/`).
+* Forme de la distance de la piste A : d1 = λ c_S + (1 − λ)|Δt|/|T| et
+  d2 = λ c_S + (1 − λ)|Δt|, λ de 0,1 à 0,9, c_S ∈ {0,5 ; 2}, sur HSD11 et InVS13 :
+  F̃1 de 0,004 à 0,056, contre 0,243 et 0,098 avec la forme d'origine et la règle
+  de Newman (`resultats/lambda/`).
+* Au moins deux communautés imposées (`--min-comm 2`) : NMI en hausse (0,116
+  pour la piste B sur Mosaic-100b), F̃1 en baisse (`resultats/min2/`).
+
+### Accélération du transport optimal (`--optim`)
+
+Mêmes communautés et même F̃1 dans toutes les combinaisons
+(`resultats/optim/`). Meilleures combinaisons : piste A, départ à chaud +
+distances (× 2,8 sur Mosaic-100, × 2,7 sur InVS13, × 1,9 sur HSD11) ; piste B,
+départ à chaud + formule directe (× 2,0, × 2,4, × 1,4). Le recalcul paresseux
+n'apporte rien : le flot modifie presque toutes les longueurs à chaque itération.
